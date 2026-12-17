@@ -16,7 +16,8 @@ jobs:
       run:
         working-directory: code/js
     steps:
-      - uses: actions/checkout@v4
+      # O repositório usa SHA-256, que as versões anteriores à 6.0.3 não suportam.
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
