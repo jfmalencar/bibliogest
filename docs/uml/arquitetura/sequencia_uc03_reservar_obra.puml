@@ -1,0 +1,49 @@
+@startuml sequencia_uc03_reservar_obra
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+hide footbox
+
+actor "Requisitante" as Req
+boundary "VistaReserva" as Vista
+control "ControladorReserva" as Ctrl
+control "ServicoReserva" as Serv
+participant "IRepositorioExemplar" as RExe <<interface>>
+participant "IRepositorioRequisitante" as RReq <<interface>>
+participant "IRepositorioReserva" as RRes <<interface>>
+
+Req -> Vista : selecionar «reservar» na ficha da obra
+activate Vista
+Vista -> Ctrl : reservarObra(idRequisitante, idObra)
+activate Ctrl
+Ctrl -> Serv : reservarObra(idRequisitante, idObra)
+activate Serv
+Serv -> RExe : existeExemplarDisponivel(idObra)
+RExe --> Serv : sim/não
+alt 2a: existe exemplar disponível
+    Serv --> Ctrl : recusa(obra com exemplares disponíveis)
+    Ctrl --> Vista : recusa(motivo)
+    Vista --> Req : apresentar motivo
+else não existe exemplar disponível
+    Serv -> RReq : obterPorId(idRequisitante)
+    RReq --> Serv : requisitante
+    Serv -> RRes : existeReservaAtiva(idRequisitante, idObra)
+    RRes --> Serv : sim/não
+    alt 3a: conta SUSPENSA ou reserva já existente
+        Serv --> Ctrl : recusa(motivo)
+        Ctrl --> Vista : recusa(motivo)
+        Vista --> Req : apresentar motivo
+    else reserva permitida
+        Serv -> RRes : contarReservasPendentes(idObra)
+        RRes --> Serv : total
+        Serv -> Serv : criar Reserva (PENDENTE)\nposicaoFila = total + 1
+        Serv -> RRes : guardar(reserva)
+        Serv --> Ctrl : DTOConfirmacaoReserva(posicaoFila)
+        Ctrl --> Vista : DTOConfirmacaoReserva
+        Vista --> Req : apresentar confirmação e posição na fila
+    end
+end
+deactivate Serv
+deactivate Ctrl
+deactivate Vista
+@enduml

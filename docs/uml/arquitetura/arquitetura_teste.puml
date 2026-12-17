@@ -1,0 +1,40 @@
+@startuml arquitetura_teste
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+
+package "Testes do backend" {
+  component "Testes unitários\ndos serviços" as TU
+  component "Testes dos\ncontroladores" as TC
+  component "Testes de integração" as TI
+}
+
+package "Elementos de teste" {
+  component "Stubs dos repositórios\n(implementações em memória\nde IRepositorio…)" as STUB
+  component "Stubs dos serviços" as STUBS
+  component "Dados de teste\n(obras, exemplares,\nrequisitantes, reservas)" as DADOS
+  component "Simulador da API REST" as SIM
+}
+
+package "Sistema em teste" {
+  component "Serviços\n(camada de Domínio)" as SERV
+  component "Controladores REST" as CTRL
+  component "Backend completo\n+ base de dados de teste" as BACK
+  component "Frontend\n(páginas React)" as FRONT
+}
+
+package "Testes do frontend" {
+  component "Testes das páginas" as TF
+}
+
+TU --> SERV
+SERV --> STUB : usa em vez dos DAO
+STUB ..> DADOS : carrega
+TC --> CTRL
+CTRL --> STUBS : usa em vez dos serviços
+TI --> BACK
+BACK ..> DADOS : carrega
+TF --> FRONT
+FRONT --> SIM : usa em vez do backend
+SIM ..> DADOS : responde com
+@enduml

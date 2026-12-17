@@ -1,0 +1,43 @@
+%
+% Capítulo 6 — Identificação das Principais Restrições
+%
+\chapter{Identificação das Principais Restrições} \label{cap:main_restrictions}
+
+\section{Restrições de Desempenho}
+\begin{itemize}
+    \item \textbf{Tempo de resposta}: Tempo de resposta inferior a 2 segundos para as operações de pesquisa no catálogo bibliográfico e de consulta da disponibilidade dos exemplares, com 200 utilizadores em simultâneo.
+
+    \item \textbf{Capacidade e concorrência}: Suporte para mais de 200 utilizadores simultâneos em períodos de maior afluência, considerando os acessos presenciais nos balcões da biblioteca e os acessos remotos através do portal Web.
+
+    \item \textbf{Escalabilidade do acervo}: Capacidade para gerir, pelo menos, 50 000 títulos bibliográficos e os respetivos exemplares físicos, mantendo os tempos de resposta indicados acima.
+\end{itemize}
+
+
+\section{Restrições de Segurança}
+\begin{itemize}
+    \item \textbf{Proteção de dados pessoais (RGPD)}: Tratamento dos dados pessoais dos leitores em conformidade com o Regulamento Geral sobre a Proteção de Dados (RGPD), incluindo a recolha, o acesso, a conservação e a eliminação dos dados, de acordo com as finalidades definidas e os prazos de conservação aplicáveis.
+
+    \item \textbf{Autenticação e controlo de acessos}: Armazenamento protegido das palavras-passe, que nunca são guardadas em texto legível. Implementação de mecanismos de autenticação e autorização que restrinjam o acesso às funcionalidades e aos dados de acordo com o perfil do utilizador, nomeadamente requisitante, bibliotecário ou gestor. Constituem exceção a pesquisa e a visualização das obras presentes no catálogo, com as informações gerais de cada obra e o estado de disponibilidade dos respetivos exemplares, acessíveis sem autenticação.
+
+    \item \textbf{Comunicação cifrada}: Utilização obrigatória de HTTPS com TLS para proteger as comunicações entre o cliente e o servidor, bem como outras comunicações que envolvam dados sensíveis ou credenciais.
+\end{itemize}
+
+
+\section{Restrições de Usabilidade}
+\begin{itemize}
+    \item \textbf{Interface responsiva}: Interface adaptável a diferentes dimensões de ecrã, permitindo a utilização através dos principais navegadores Web em computadores de secretária e em dispositivos móveis, como telemóveis e tablets.
+
+    \item \textbf{Suporte multilingue}: Disponibilização inicial da interface em português e inglês, de modo a facilitar a utilização do sistema por membros da comunidade académica nacional e internacional.
+
+    \item \textbf{Eficiência no atendimento}: Conceção da interface para simplificar as operações frequentes de empréstimo e devolução, com o menor número possível de etapas.
+\end{itemize}
+
+
+\section{Restrições Técnicas}
+\begin{itemize}
+    \item \textbf{Compatibilidade de plataforma}: Compatibilidade com versões suportadas dos principais navegadores Web, nomeadamente Google Chrome, Mozilla Firefox, Apple Safari e Microsoft Edge.
+
+    \item \textbf{Integridade dos dados}: Preservação da consistência dos dados e da integridade das operações sobre os exemplares quando vários utilizadores atuam em simultâneo; por exemplo, o mesmo exemplar não pode ser emprestado duas vezes.
+
+    \item \textbf{Cópias de segurança e recuperação}: Execução de cópias de segurança automáticas da base de dados, com periodicidade diária. Definição de procedimentos de recuperação e verificação periódica das cópias de segurança.
+\end{itemize}

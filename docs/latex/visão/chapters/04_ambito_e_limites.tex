@@ -1,0 +1,37 @@
+%
+% Capítulo 4 — Definição do Âmbito e Limites da Solução
+%
+\chapter{Definição do Âmbito e Limites da Solução} \label{cap:project_limits}
+
+\section{Âmbito do Sistema}
+A plataforma, denominada \textbf{BiblioGest} (Sistema de Gestão de Biblioteca), destina-se à gestão centralizada do acervo bibliográfico e à automatização das operações fundamentais de uma biblioteca. O âmbito do sistema inclui:
+
+\begin{itemize}
+    \item \textbf{Catálogo e Acervo}: Obras bibliográficas e respetivos exemplares, incluindo o catálogo público.
+    \item \textbf{Empréstimos e Devoluções}: Registo no balcão de atendimento e controlo dos prazos.
+    \item \textbf{Reservas}: Lista de espera das obras emprestadas e atribuição dos exemplares devolvidos.
+    \item \textbf{Relatórios de Gestão}: Informação sobre a utilização do acervo, de apoio às aquisições.
+    \item \textbf{Perfis e Acessos}: Permissões de requisitantes (alunos, docentes e outros leitores), bibliotecários e gestores, e acesso sem autenticação ao catálogo público.
+\end{itemize}
+
+\section{Limites e Exclusões}
+De forma a evitar ambiguidades e a gerir as expectativas das partes interessadas, definem-se explicitamente as funcionalidades que não fazem parte do âmbito da solução:
+
+\begin{itemize}
+    \item \textbf{Venda ou Comercialização de Obras}: O sistema não inclui funcionalidades de faturação, venda direta ou processamento de pagamentos relativos à comercialização de livros ou revistas.
+    
+    \item \textbf{Distribuição e Leitura de Conteúdos Digitais}: A plataforma não funciona como leitor de livros digitais nem como repositório de documentos digitais com gestão de direitos digitais. Também não contempla o descarregamento ou a transmissão em contínuo (\textit{streaming}) de conteúdos multimédia completos.
+    
+    \item \textbf{Processamento de Encomendas a Fornecedores ou Editoras}: O sistema disponibiliza relatórios de apoio à decisão de compra, mas não efetua encomendas automaticamente nem prevê a integração com os sistemas externos de fornecedores ou editoras.
+
+    \item \textbf{Notificações Automáticas por Correio Eletrónico}: O envio automático de mensagens por correio eletrónico (alertas de prazo, aviso de atrasos ou disponibilidade de reservas) encontra-se fora do âmbito do sistema. A verificação do estado das reservas e dos prazos de empréstimo é efetuada diretamente pelos utilizadores através da plataforma.
+\end{itemize}
+
+\section{Interfaces com Sistemas Externos}
+O funcionamento do sistema poderá depender da sua interação com serviços externos, através de interfaces definidas de acordo com as necessidades e os requisitos do projeto. Prevê-se a possibilidade das seguintes integrações:
+
+\begin{itemize}
+    \item \textbf{Serviço Externo de Dados Bibliográficos (versão futura)}: Na primeira versão, a catalogação é feita manualmente pelo bibliotecário. Numa versão posterior, poderá ser considerada a integração com bases de dados bibliográficas externas, por exemplo através da pesquisa por ISBN, para importar e preencher automaticamente os metadados das novas obras.
+    
+    \item \textbf{Sistema de Autenticação Externo (versão futura)}: Na primeira versão, a autenticação é feita pelo próprio sistema, com credenciais próprias (nome de utilizador e palavra-passe). Numa versão posterior, poderá ser considerada a integração com um sistema de autenticação institucional ou com um fornecedor de identidade, através de OpenID Connect.
+\end{itemize}

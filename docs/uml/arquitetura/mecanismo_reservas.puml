@@ -1,0 +1,93 @@
+@startuml mecanismo_reservas
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+
+package "Apresentação" {
+  class VistaReserva <<boundary>>
+  class ControladorReserva <<control>> {
+    +reservarObra(idRequisitante, idObra) : DTOConfirmacaoReserva
+  }
+}
+
+package "Domínio" {
+  package "Serviços" {
+    class ServicoReserva <<control>> {
+      +reservarObra(idRequisitante, idObra) : DTOConfirmacaoReserva
+      +cancelarReserva(idReserva)
+    }
+    class ServicoAtribuicaoReserva <<control>> {
+      +atribuirExemplar(exemplar) : ResultadoAtribuicao
+    }
+  }
+  package "Interfaces de Repositório" {
+    interface IRepositorioReserva {
+      +existeReservaAtiva(idRequisitante, idObra) : boolean
+      +contarReservasPendentes(idObra) : int
+      +obterReservaPendenteMaisAntiga(idObra) : Reserva
+      +guardar(reserva)
+    }
+    interface IRepositorioExemplar {
+      +existeExemplarDisponivel(idObra) : boolean
+      +guardar(exemplar)
+    }
+    interface IRepositorioRequisitante {
+      +obterPorId(idRequisitante) : Requisitante
+    }
+  }
+  package "Entidades" {
+    class Reserva <<entity>> {
+      -dataReserva : DateTime
+      -posicaoFila : int
+      -estado : EstadoReserva
+      -dataLimiteLevantamento : DateTime
+      +atribuir(exemplar, dataLimite)
+      +concluir()
+      +cancelar()
+      +expirar()
+    }
+    class Exemplar <<entity>> {
+      -estado : EstadoOperacional
+      +alterarEstado(novoEstado)
+    }
+    class Requisitante <<entity>> {
+      -estadoConta : EstadoConta
+    }
+  }
+  package "DTO" {
+    class DTOConfirmacaoReserva <<DTO>> {
+      +posicaoFila : int
+    }
+    class ResultadoAtribuicao <<DTO>> {
+      +estadoExemplar : EstadoOperacional
+      +reserva : Reserva [0..1]
+    }
+  }
+}
+
+package "Acesso a Dados" {
+  class RepositorioReservaDAO
+}
+
+VistaReserva -down-> ControladorReserva
+ControladorReserva -down-> ServicoReserva
+ServicoReserva -down-> IRepositorioExemplar
+ServicoReserva -down-> IRepositorioRequisitante
+ServicoReserva -down-> IRepositorioReserva
+ServicoReserva -right-> ServicoAtribuicaoReserva : <<include UC06>>\n(cancelamento)
+ServicoAtribuicaoReserva -down-> IRepositorioReserva
+ServicoAtribuicaoReserva -down-> IRepositorioExemplar
+IRepositorioReserva -[hidden]down- Reserva
+Reserva "0..*" -right-> "1" Requisitante
+Reserva "0..*" -right-> "0..1" Exemplar : atribuída a
+Reserva -[hidden]down- DTOConfirmacaoReserva
+ServicoReserva ..> DTOConfirmacaoReserva : <<cria>>
+ServicoAtribuicaoReserva ..> ResultadoAtribuicao : <<cria>>
+DTOConfirmacaoReserva -[hidden]down- RepositorioReservaDAO
+RepositorioReservaDAO .up.|> IRepositorioReserva
+
+note right of ServicoAtribuicaoReserva : invocado também pelo ServicoDevolucao (UC02),\npela gestão de exemplares (UC09)\ne pelo ServicoPrazos (reservas expiradas)
+@enduml

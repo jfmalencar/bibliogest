@@ -1,0 +1,75 @@
+@startuml sequencia_uc01_emprestar_exemplar
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+hide footbox
+
+actor "Bibliotecário" as Bib
+boundary "VistaEmprestimo" as Vista
+control "ControladorEmprestimo" as Ctrl
+control "ServicoEmprestimo" as Serv
+participant "IRepositorioRequisitante" as RReq <<interface>>
+participant "IRepositorioExemplar" as RExe <<interface>>
+participant "IRepositorioReserva" as RRes <<interface>>
+participant "IRepositorioEmprestimo" as REmp <<interface>>
+
+== Validação do Requisitante ==
+Bib -> Vista : introduzir identificação do Requisitante
+activate Vista
+Vista -> Ctrl : validarRequisitante(idRequisitante)
+activate Ctrl
+Ctrl -> Serv : validarRequisitante(idRequisitante)
+activate Serv
+Serv -> RReq : obterPorId(idRequisitante)
+RReq --> Serv : requisitante
+alt 3a: conta não ATIVA ou com impedimentos
+    Serv --> Ctrl : recusa(motivo)
+    Ctrl --> Vista : recusa(motivo)
+    Vista --> Bib : apresentar motivo
+else conta ATIVA
+    Serv --> Ctrl : DTORequisitante
+    deactivate Serv
+    Ctrl --> Vista : DTORequisitante
+    deactivate Ctrl
+    Vista --> Bib : pedir identificador do exemplar
+end
+deactivate Vista
+
+== Registo do empréstimo ==
+Bib -> Vista : introduzir identificador do exemplar
+activate Vista
+Vista -> Ctrl : registarEmprestimo(idRequisitante, idExemplar)
+activate Ctrl
+Ctrl -> Serv : registarEmprestimo(idRequisitante, idExemplar)
+activate Serv
+Serv -> RExe : obterPorId(idExemplar)
+RExe --> Serv : exemplar
+Serv -> RRes : obterReservaAguardando(idExemplar)
+RRes --> Serv : reserva (ou nenhuma)
+Serv -> REmp : contarEmprestimosAtivos(idRequisitante)
+REmp --> Serv : total
+alt 5a: exemplar não DISPONIVEL nem RESERVADO para o Requisitante
+    Serv --> Ctrl : recusa(motivo)
+    Ctrl --> Vista : recusa(motivo)
+    Vista --> Bib : apresentar motivo
+else 5b: limite de empréstimos atingido
+    Serv --> Ctrl : recusa(limite atingido)
+    Ctrl --> Vista : recusa(limite atingido)
+    Vista --> Bib : apresentar motivo
+else empréstimo permitido
+    Serv -> Serv : calcularDataLimite(requisitante)
+    Serv -> Serv : criar Emprestimo (ATIVO)\nexemplar.estado = EMPRESTADO\nreserva.estado = CONCLUIDA (se existir)
+    Serv -> REmp : guardar(emprestimo)
+    Serv -> RExe : guardar(exemplar)
+    opt exemplar reservado para o Requisitante
+        Serv -> RRes : guardar(reserva)
+    end
+    note right of Serv : operação única:\nou se guardam todas\nas alterações ou nenhuma
+    Serv --> Ctrl : DTOConfirmacaoEmprestimo
+    deactivate Serv
+    Ctrl --> Vista : DTOConfirmacaoEmprestimo
+    deactivate Ctrl
+    Vista --> Bib : apresentar confirmação e data limite
+end
+deactivate Vista
+@enduml

@@ -1,0 +1,730 @@
+
+
+%
+% Capítulo 2 — Modelo de Casos de Utilização
+%
+\chapter{Modelo de Casos de Utilização} \label{cap:use-case-model}
+
+O Modelo de Casos de Utilização representa os requisitos funcionais do sistema \textbf{BiblioGest} na perspetiva dos utilizadores e das entidades externas que com ele interagem. Este modelo estabelece a fronteira do sistema e identifica os atores, os seus objetivos e as interações necessárias para os alcançar. Ao descrever as funcionalidades do sistema do ponto de vista dos seus utilizadores, constitui uma base para as fases seguintes de análise, conceção, implementação e verificação da solução.
+
+\section{Atores e os seus Objetivos}
+
+Um ator representa um papel desempenhado por uma entidade externa que interage com o sistema para alcançar um determinado objetivo. Os atores encontram-se fora da fronteira do sistema e podem representar pessoas, organizações ou outros sistemas. Nesta especificação, são considerados apenas os atores humanos.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{100mm}{!}{
+        \includegraphics{figures/diagrams/utilizadores.png}
+    }
+    \caption{Diagrama de atores do sistema BiblioGest}
+    \label{fig:use-case-actors}
+\end{figure}
+
+O diagrama apresentado na Figura \ref{fig:use-case-actors} representa os atores identificados para o sistema BiblioGest e as relações de generalização entre eles. Esta abordagem permite representar características e interações comuns através de atores abstratos, dos quais derivam atores mais específicos.
+
+\newpage
+\subsection{Utilizador (Abstrato)}
+
+Representa o papel genérico de qualquer pessoa que interage com o sistema. Constitui a base para a definição de características e interações comuns aos diferentes tipos de utilizador, permitindo evitar a repetição de elementos partilhados entre os atores especializados.
+
+\subsection{Utilizador Não Registado}
+
+Representa os indivíduos que acedem à plataforma sem possuírem uma sessão autenticada. Podem consultar o catálogo público, pesquisar obras bibliográficas por título, autor, ISBN ou palavras-chave, com filtros como a categoria, e consultar os dados gerais de cada obra e se existem exemplares livres para empréstimo. Não têm acesso às funcionalidades que exigem autenticação, nomeadamente à realização e gestão de reservas ou ao acompanhamento dos empréstimos. Podem, no entanto, criar a sua própria conta de Requisitante, com um código de autorização fornecido pela biblioteca.
+
+\subsection{Utilizador Registado (Abstrato)}
+
+Representa a categoria genérica de utilizadores que possuem uma conta e necessitam de autenticação para aceder às funcionalidades reservadas. Reúne as características e interações comuns aos papéis de Requisitante, Bibliotecário e Gestor, nomeadamente o acesso autenticado à plataforma e a gestão da respetiva sessão.
+
+\subsection{Requisitante}
+
+Representa os utilizadores autenticados, incluindo alunos, docentes, investigadores e outros leitores, que recorrem aos serviços da biblioteca. As suas principais necessidades consistem em consultar o catálogo e a disponibilidade dos exemplares, acompanhar os empréstimos e os respetivos prazos na sua área pessoal, e solicitar ou cancelar reservas de obras temporariamente indisponíveis.
+
+\subsection{Bibliotecário}
+
+Representa os profissionais responsáveis pela gestão operacional do acervo e pelo atendimento aos requisitantes. As suas principais atividades incluem a manutenção dos registos bibliográficos, o controlo dos exemplares, o processamento de empréstimos e devoluções, o acompanhamento das reservas e a emissão dos códigos de autorização com que os novos requisitantes criam a sua conta.
+
+\subsection{Gestor}
+
+Representa os responsáveis pelo acompanhamento do funcionamento da biblioteca e pela tomada de decisões de gestão. As suas principais necessidades consistem em consultar indicadores e relatórios consolidados sobre a utilização do acervo, analisar a procura por obras e exemplares e apoiar o planeamento dos recursos e das aquisições, tendo em conta as necessidades identificadas e o orçamento disponível.
+
+%
+\newpage
+\section{Diagrama de Casos de Utilização}
+
+O Diagrama de Casos de Utilização representa, a um nível geral, as funcionalidades do sistema \textbf{BiblioGest} e as interações entre estas e os respetivos atores. Permite delimitar a \textbf{fronteira do sistema} (\textit{system boundary}), distinguindo as funcionalidades disponibilizadas pela plataforma dos elementos externos que com ela interagem. Graficamente, esta fronteira é representada por um retângulo que contém os casos de utilização, enquanto os atores são posicionados no seu exterior.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{120mm}{!}{
+        \includegraphics{figures/diagrams/diagrama_casos_utilizacao.png}
+    }
+    \caption{Diagrama geral de casos de utilização do BiblioGest}
+    \label{fig:casos-utilizacao}
+\end{figure}
+
+O diagrama apresentado na Figura \ref{fig:casos-utilizacao} organiza as funcionalidades do sistema em cinco áreas funcionais principais, evidenciando as interações entre os atores humanos e os objetivos que pretendem alcançar através da plataforma:
+
+\begin{enumerate}
+    \item \textbf{Acesso e Pesquisa no Catálogo Público}: Funcionalidades acessíveis a todos os utilizadores, incluindo os não registados, que permitem consultar e pesquisar obras bibliográficas, bem como verificar se existem exemplares livres dos respetivos exemplares.
+
+    \item \textbf{Gestão Pessoal do Requisitante}: Funcionalidades destinadas aos utilizadores autenticados com o papel de Requisitante, permitindo consultar empréstimos ativos e o respetivo histórico, solicitar reservas de obras temporariamente indisponíveis e cancelar reservas, de acordo com as regras estabelecidas.
+
+    \item \textbf{Operações de Atendimento e Gestão do Acervo}: Funcionalidades destinadas aos Bibliotecários, que abrangem o registo de empréstimos e devoluções, a catalogação de obras, a gestão dos exemplares físicos e o acompanhamento das reservas.
+
+    \item \textbf{Apoio à Gestão e à Tomada de Decisão}: Funcionalidades destinadas aos Gestores, que permitem consultar relatórios e indicadores estatísticos sobre a utilização do acervo, analisar a procura por obras e apoiar o planeamento das aquisições e a gestão dos recursos disponíveis.
+
+    \item \textbf{Contas e Autenticação}: Funcionalidades que permitem ao Bibliotecário emitir códigos de autorização, a um utilizador não registado criar com esse código a sua conta de Requisitante e a qualquer utilizador registado iniciar sessão com o nome de utilizador e a palavra-passe.
+\end{enumerate}
+
+\subsubsection{Tipos de Relações e Princípios de Modelação}
+
+Para representar as interações e as dependências entre os atores e os casos de utilização, o modelo recorre a diferentes relações definidas pela linguagem UML:
+
+\begin{itemize}
+    \item \textbf{Associação}: Representa a ligação entre um ator e um caso de utilização, indicando que o ator participa na interação necessária para alcançar um determinado objetivo.
+
+    \item \textbf{Relação de Inclusão (\texttt{<<include>>})}: Representa a incorporação obrigatória do comportamento de um caso de utilização noutro. É utilizada quando uma sequência de ações constitui uma parte obrigatória do comportamento do caso de utilização base ou quando esse comportamento é partilhado por vários casos de utilização. No BiblioGest, o \texttt{UC02 -- Devolver Exemplar}, o \texttt{UC07 -- Cancelar Reserva} e o \texttt{UC09 -- Gerir Estado dos Exemplares} incluem o \texttt{UC06 -- Atribuir Exemplar a Reserva}, que trata a atribuição de um exemplar livre às reservas pendentes da respetiva obra.
+
+    \item \textbf{Relação de Extensão (\texttt{<<extend>>})}: Representa a incorporação condicional ou opcional do comportamento de um caso de utilização noutro, em determinados pontos de extensão e mediante condições específicas. Esta relação não é utilizada no modelo do BiblioGest.
+
+    \item \textbf{Generalização / Especialização}: Representa uma relação de especialização entre atores, na qual um ator específico herda as associações e o comportamento definidos para um ator mais genérico. No BiblioGest, os atores \texttt{Requisitante}, \texttt{Bibliotecário} e \texttt{Gestor} especializam o ator abstrato \texttt{Utilizador Registado}.
+\end{itemize}
+
+
+\newpage
+\section{Especificação dos Casos de Utilização Principais}
+
+Nesta secção são detalhados os principais casos de utilização do sistema \textbf{BiblioGest}, selecionados com base nos objetivos funcionais da plataforma. Cada caso de utilização é descrito através de um cenário principal, que representa o fluxo normal de interação, e de cenários alternativos, que contemplam situações excecionais ou desvios ao fluxo principal.
+
+% -----------------------------------------------------------------------------
+% UC01: Emprestar Exemplar
+% -----------------------------------------------------------------------------
+\subsubsection{UC01 -- Emprestar Exemplar}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC01 -- Emprestar Exemplar} \\ \hline
+\textbf{Resumo} & Permite ao Bibliotecário registar o empréstimo de um exemplar físico a um Requisitante, no balcão de atendimento, definindo a respetiva data limite de devolução. \\ \hline
+\textbf{Atores} & Bibliotecário (iniciador), Requisitante (beneficiário). \\ \hline
+\textbf{Pré-condições} & O Bibliotecário encontra-se autenticado no sistema. O Requisitante possui uma conta ativa e reúne as condições necessárias para efetuar um empréstimo. O exemplar encontra-se disponível ou reservado para o Requisitante em questão. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC01 -- Emprestar Exemplar}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Bibliotecário seleciona a opção de registo de um novo empréstimo.
+    \item O Bibliotecário introduz a identificação do Requisitante.
+    \item O sistema valida a conta do Requisitante, verificando se esta se encontra ativa e se não existem impedimentos à realização do empréstimo.
+    \item O Bibliotecário introduz o identificador do exemplar a emprestar.
+    \item O sistema verifica se o exemplar se encontra disponível ou reservado para o Requisitante identificado.
+    \item O sistema calcula a data limite de devolução, somando à data do empréstimo o prazo de empréstimo definido pela biblioteca.
+    \item O sistema altera o estado operacional do exemplar para \texttt{Emprestado} e regista a informação relativa ao empréstimo.
+    \item O sistema apresenta uma mensagem de confirmação, indicando a data limite de devolução, e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{3a. Conta do Requisitante inativa ou com impedimentos:}
+    \begin{enumerate}
+        \item No passo 3, o sistema identifica que a conta do Requisitante se encontra inativa ou que existem impedimentos à realização do empréstimo.
+        \item O sistema recusa o registo do empréstimo e apresenta o motivo do impedimento.
+        \item O Bibliotecário informa o Requisitante e o caso de utilização termina sem que seja efetuado o empréstimo.
+    \end{enumerate}
+
+    \item \textbf{5a. Exemplar indisponível ou reservado para outro Requisitante:}
+    \begin{enumerate}
+        \item No passo 5, o sistema verifica que o exemplar não se encontra disponível ou que está reservado para outro Requisitante.
+        \item O sistema impede a conclusão do empréstimo e informa o Bibliotecário do motivo.
+        \item O caso de utilização termina sem que seja registado o empréstimo.
+    \end{enumerate}
+
+    \item \textbf{5b. Limite máximo de empréstimos atingido:}
+    \begin{enumerate}
+        \item No passo 5, o sistema verifica que o Requisitante atingiu o número máximo de empréstimos simultâneos definido pela biblioteca.
+        \item O sistema informa o Bibliotecário de que o limite foi atingido e impede a realização do empréstimo.
+        \item O caso de utilização termina.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} O empréstimo fica registado no sistema, o estado operacional do exemplar é atualizado para \texttt{Emprestado} e a conta do Requisitante passa a refletir o novo empréstimo ativo, incluindo a respetiva data limite de devolução.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC02: Devolver Exemplar
+% -----------------------------------------------------------------------------
+\subsubsection{UC02 -- Devolver Exemplar}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC02 -- Devolver Exemplar} \\ \hline
+\textbf{Resumo} & Permite ao Bibliotecário registar a devolução de um exemplar físico no balcão de atendimento, encerrando o empréstimo correspondente e atualizando a disponibilidade do exemplar ou atribuindo-o a uma reserva pendente. \\ \hline
+\textbf{Atores} & Bibliotecário (iniciador). \\ \hline
+\textbf{Pré-condições} & O Bibliotecário encontra-se autenticado no sistema. O exemplar a devolver possui um empréstimo ativo associado. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC02 -- Devolver Exemplar}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Bibliotecário introduz o identificador do exemplar entregue pelo Requisitante.
+    \item O sistema localiza o empréstimo ativo associado ao exemplar.
+    \item O sistema verifica se a devolução ocorreu dentro do prazo estabelecido.
+    \item O sistema encerra o registo do empréstimo e regista a data e hora da devolução.
+    \item O sistema executa o UC06 -- Atribuir Exemplar a Reserva (\texttt{<<include>>}) para o exemplar devolvido, que o atribui à reserva seguinte na fila de espera ou o deixa no estado \texttt{Disponível}.
+    \item O sistema apresenta a confirmação da devolução e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{3a. Devolução fora do prazo:}
+    \begin{enumerate}
+        \item No passo 3, o sistema verifica que a data da devolução é posterior à data limite estabelecida.
+        \item O sistema regista a ocorrência de atraso e, caso estejam definidas regras de penalização, calcula e aplica a consequência correspondente.
+        \item O sistema informa o Bibliotecário da ocorrência e prossegue no passo 4.
+    \end{enumerate}
+
+    \item \textbf{4a. Exemplar danificado ou a necessitar de manutenção:}
+    \begin{enumerate}
+        \item No passo 4, o Bibliotecário indica que o exemplar devolvido se encontra danificado ou necessita de manutenção.
+        \item O sistema regista a ocorrência e atualiza o estado operacional do exemplar para \texttt{Em Manutenção}, não o disponibilizando para empréstimo nem para atribuição a uma reserva.
+        \item O sistema apresenta a confirmação da devolução e o caso de utilização termina, sem executar o passo 5.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} O empréstimo ativo fica encerrado e a conta do Requisitante é atualizada. O estado operacional do exemplar é atualizado em função do resultado do processo: \texttt{Disponível}, \texttt{Reservado} ou \texttt{Em Manutenção}.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC03: Reservar Obra Bibliográfica
+% -----------------------------------------------------------------------------
+\subsubsection{UC03 -- Reservar Obra Bibliográfica}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC03 -- Reservar Obra Bibliográfica} \\ \hline
+\textbf{Resumo} & Permite a um Requisitante efetuar uma reserva de uma obra bibliográfica cujos exemplares não se encontram disponíveis para empréstimo. \\ \hline
+\textbf{Atores} & Requisitante (iniciador). \\ \hline
+\textbf{Pré-condições} & O Requisitante encontra-se autenticado no sistema e possui uma conta ativa. Não existem exemplares da obra bibliográfica disponíveis para empréstimo. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC03 -- Reservar Obra Bibliográfica}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Requisitante seleciona a opção de reserva na página de detalhes de uma obra bibliográfica.
+    \item O sistema verifica que não existem exemplares disponíveis para empréstimo.
+    \item O sistema valida se o Requisitante não possui uma reserva ativa para a mesma obra e se não existem impedimentos à realização da reserva.
+    \item O sistema adiciona o pedido de reserva ao final da fila de espera associada à obra bibliográfica.
+    \item O sistema apresenta uma mensagem de confirmação, indicando a posição do Requisitante na fila de espera.
+    \item O caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{2a. Existência de exemplares disponíveis:}
+    \begin{enumerate}
+        \item No passo 2, o sistema verifica que existe pelo menos um exemplar disponível para empréstimo.
+        \item O sistema informa o Requisitante de que a obra possui exemplares disponíveis e que, por esse motivo, não é possível efetuar a reserva.
+        \item O caso de utilização termina.
+    \end{enumerate}
+
+    \item \textbf{3a. Reserva já existente ou conta com impedimentos:}
+    \begin{enumerate}
+        \item No passo 3, o sistema identifica que o Requisitante já possui uma reserva ativa para a obra ou que a sua conta apresenta impedimentos à realização de reservas.
+        \item O sistema informa o Requisitante do motivo pelo qual o pedido não pode ser registado.
+        \item O caso de utilização termina.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} O pedido de reserva fica registado na fila de espera da obra bibliográfica, com a respetiva data e hora de submissão, aguardando a disponibilização de um exemplar.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC04: Catalogar Obra Bibliográfica
+% -----------------------------------------------------------------------------
+\subsubsection{UC04 -- Catalogar Obra Bibliográfica}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC04 -- Catalogar Obra Bibliográfica} \\ \hline
+\textbf{Resumo} & Permite ao Bibliotecário registar uma nova obra bibliográfica no catálogo, com os respetivos dados bibliográficos, e associar-lhe os exemplares físicos existentes. No caso das revistas, permite também registar o volume e o número de cada edição. \\ \hline
+\textbf{Atores} & Bibliotecário (iniciador). \\ \hline
+\textbf{Pré-condições} & O Bibliotecário encontra-se autenticado no sistema e possui permissões para gerir o catálogo e os exemplares. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC04 -- Catalogar Obra Bibliográfica}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Bibliotecário seleciona a opção de catalogação de uma nova obra bibliográfica.
+    \item O Bibliotecário seleciona o tipo de obra a catalogar (\texttt{Livro} ou \texttt{Revista}).
+    \item O Bibliotecário introduz o código identificador correspondente (\texttt{ISBN/ISSN}).
+    \item O sistema verifica se já existe uma obra registada com esse código.
+    \item O Bibliotecário preenche os dados da obra, como o título, o autor, a editora, o ano de publicação, a categoria e a imagem da capa e, no caso das revistas, o volume e o número.
+    \item O Bibliotecário regista os exemplares físicos a integrar no acervo, indicando a respetiva localização.
+    \item O sistema regista a obra bibliográfica e os respetivos exemplares, atribuindo a cada exemplar um identificador único e o estado operacional \texttt{Disponível}.
+    \item O sistema apresenta uma mensagem de confirmação e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Revista com o mesmo ISSN já registada:}
+    \begin{enumerate}
+        \item No passo 4, o sistema identifica que já existem números registados da revista com o ISSN introduzido.
+        \item O sistema apresenta os números registados, com o respetivo volume e número.
+        \item Se o número a catalogar ainda não estiver registado, o Bibliotecário regista-o como uma nova obra e prossegue no passo 5. Se já estiver registado, seleciona-o e prossegue no passo 6, para lhe associar novos exemplares.
+    \end{enumerate}
+
+    \item \textbf{4b. Livro já existente no catálogo:}
+    \begin{enumerate}
+        \item No passo 4, o sistema identifica que o ISBN introduzido já corresponde a uma obra registada no catálogo.
+        \item O sistema informa o Bibliotecário e apresenta o registo existente.
+        \item O Bibliotecário pode adicionar novos exemplares à obra existente, prosseguindo no passo 6, sem criar um registo duplicado.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} A obra bibliográfica e os respetivos exemplares ficam registados no catálogo do sistema, podendo ser consultados pelos utilizadores.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC05: Consultar Catálogo Público
+% -----------------------------------------------------------------------------
+\subsubsection{UC05 -- Consultar Catálogo Público}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC05 -- Consultar Catálogo Público} \\ \hline
+\textbf{Resumo} & Permite a qualquer utilizador pesquisar obras bibliográficas no catálogo da biblioteca, utilizando diferentes critérios de pesquisa, e saber se existem exemplares livres para empréstimo. \\ \hline
+\textbf{Atores} & Utilizador (registado ou não registado). \\ \hline
+\textbf{Pré-condições} & Nenhuma. O catálogo encontra-se acessível para consulta pública. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC05 -- Consultar Catálogo Público}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Utilizador acede à área de consulta do catálogo do BiblioGest.
+    \item O Utilizador introduz os critérios de pesquisa, tais como título, autor, ISBN ou palavras-chave, podendo aplicar filtros adicionais, como categoria ou disponibilidade.
+    \item O sistema executa a pesquisa no catálogo bibliográfico.
+    \item O sistema apresenta a lista de obras correspondentes aos critérios introduzidos, incluindo informação como a capa, o título, o autor, o ano de publicação e a indicação de existirem ou não exemplares livres.
+    \item O Utilizador seleciona uma obra bibliográfica para consultar os respetivos detalhes.
+    \item O sistema apresenta a ficha da obra, incluindo os seus dados bibliográficos e a indicação de existirem exemplares livres para empréstimo, isto é, no estado \texttt{Disponível}, sem identificar os exemplares nem a sua situação individual.
+    \item O caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{3a. Pesquisa sem resultados:}
+    \begin{enumerate}
+        \item No passo 3, o sistema não encontra obras bibliográficas correspondentes aos critérios introduzidos.
+        \item O sistema apresenta uma mensagem a informar que não foram encontrados resultados e sugere a alteração ou simplificação dos critérios de pesquisa.
+        \item O Utilizador pode introduzir novos critérios de pesquisa, regressando ao passo 2.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} A informação do catálogo é apresentada ao Utilizador, sem que a consulta provoque alterações aos registos ou ao estado dos exemplares.
+
+
+\newpage
+\section{Especificação dos Casos de Utilização Secundários}
+
+Nesta secção são especificados os casos de utilização secundários do sistema \textbf{BiblioGest}. Estes complementam os casos de utilização principais, abrangendo a gestão de reservas, a consulta de informação pessoal, a manutenção dos exemplares físicos, a consulta de indicadores de utilização do acervo, a emissão de códigos de autorização, o registo de contas e a autenticação.
+
+% -----------------------------------------------------------------------------
+% UC06: Atribuir Exemplar a Reserva
+% -----------------------------------------------------------------------------
+\subsubsection{UC06 -- Atribuir Exemplar a Reserva}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC06 -- Atribuir Exemplar a Reserva} \\ \hline
+\textbf{Resumo} & Permite atribuir um exemplar físico disponível ao primeiro Requisitante elegível na fila de espera de uma obra bibliográfica. \\ \hline
+\textbf{Atores} & Executado pelo sistema a partir do UC02, do UC07 e do UC09. Requisitante (beneficiário) e Bibliotecário (secundário, recebe a indicação para colocar o exemplar no local das reservas). \\ \hline
+\textbf{Pré-condições} & Existe um exemplar livre, devolvido (UC02), libertado pelo cancelamento de uma reserva (UC07) ou que terminou a manutenção (UC09). \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC06 -- Atribuir Exemplar a Reserva}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando um exemplar fica livre, no seguimento de uma devolução (UC02), do cancelamento de uma reserva com exemplar atribuído (UC07) ou do fim da manutenção do exemplar (UC09).
+    \item O sistema identifica a reserva ativa mais antiga na fila de espera, considerando a ordem de submissão e os critérios de elegibilidade definidos.
+    \item O sistema associa o exemplar à reserva selecionada e altera o estado desta para \texttt{Aguardando Levantamento}.
+    \item O sistema altera o estado operacional do exemplar para \texttt{Reservado}.
+    \item O sistema define a data limite para o levantamento presencial, de acordo com as regras estabelecidas pela biblioteca.
+    \item O sistema disponibiliza o estado da reserva como \texttt{Aguardando Levantamento} na área pessoal do Requisitante, definindo o prazo limite para o levantamento presencial.
+    \item O sistema apresenta ao Bibliotecário a indicação de que o exemplar deve ser colocado no local destinado às reservas.
+    \item O caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{2a. Inexistência de reservas elegíveis:}
+    \begin{enumerate}
+        \item No passo 2, o sistema verifica que não existem reservas pendentes ou que os Requisitantes registados na fila não reúnem as condições necessárias para receber o exemplar.
+        \item O sistema altera o estado operacional do exemplar para \texttt{Disponível}.
+        \item O caso de utilização termina.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} O exemplar fica associado à reserva do Requisitante selecionado, com o estado operacional \texttt{Reservado}, e a reserva passa ao estado \texttt{Aguardando Levantamento}. Não existindo reservas elegíveis, o exemplar fica no estado \texttt{Disponível}.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC07: Cancelar Reserva
+% -----------------------------------------------------------------------------
+\subsubsection{UC07 -- Cancelar Reserva}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC07 -- Cancelar Reserva} \\ \hline
+\textbf{Resumo} & Permite a um Requisitante cancelar uma reserva ativa de uma obra bibliográfica, antes do levantamento do exemplar atribuído, quando aplicável. \\ \hline
+\textbf{Atores} & Requisitante (iniciador). \\ \hline
+\textbf{Pré-condições} & O Requisitante encontra-se autenticado e possui uma reserva ativa, no estado \texttt{Pendente} ou \texttt{Aguardando Levantamento}. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC07 -- Cancelar Reserva}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Requisitante acede à área pessoal de reservas.
+    \item O Requisitante seleciona a reserva que pretende cancelar.
+    \item O sistema apresenta os detalhes da reserva e solicita a confirmação do cancelamento.
+    \item O Requisitante confirma a operação.
+    \item O sistema altera o estado da reserva para \texttt{Cancelada}.
+    \item O sistema atualiza a fila de espera da obra bibliográfica, mantendo a ordem de submissão das restantes reservas ativas.
+    \item O sistema apresenta uma mensagem de confirmação e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Cancelamento não confirmado:}
+    \begin{enumerate}
+        \item No passo 4, o Requisitante opta por não confirmar o cancelamento.
+        \item O sistema mantém a reserva ativa e regressa à área pessoal de reservas.
+        \item O caso de utilização termina sem alterações à reserva.
+    \end{enumerate}
+
+    \item \textbf{5a. Reserva com exemplar já atribuído:}
+    \begin{enumerate}
+        \item No passo 5, o sistema verifica que a reserva se encontra no estado \texttt{Aguardando Levantamento} e possui um exemplar associado.
+        \item O sistema cancela a reserva e liberta o exemplar associado.
+        \item O sistema executa o UC06 -- Atribuir Exemplar a Reserva (\texttt{<<include>>}) para o exemplar libertado, que o atribui à reserva elegível seguinte ou o deixa no estado \texttt{Disponível}.
+        \item O caso de utilização prossegue no passo 6.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} A reserva fica registada com o estado \texttt{Cancelada}, preservando-se o respetivo histórico. A fila de espera é atualizada e, caso existisse um exemplar associado, este é disponibilizado ou atribuído a outra reserva elegível.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC08: Consultar Empréstimos e Histórico
+% -----------------------------------------------------------------------------
+\subsubsection{UC08 -- Consultar Empréstimos e Histórico}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC08 -- Consultar Empréstimos e Histórico} \\ \hline
+\textbf{Resumo} & Permite ao Requisitante consultar os seus empréstimos ativos, as respetivas datas limite de devolução e o histórico de empréstimos concluídos. \\ \hline
+\textbf{Atores} & Requisitante (iniciador). \\ \hline
+\textbf{Pré-condições} & O Requisitante encontra-se autenticado na plataforma. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC08 -- Consultar Empréstimos e Histórico}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Requisitante acede à área pessoal de empréstimos.
+    \item O sistema recupera os empréstimos ativos associados à conta do Requisitante.
+    \item O sistema apresenta a lista de empréstimos ativos, incluindo, quando disponível, a imagem de capa, o título da obra, a data do empréstimo e a data limite de devolução.
+    \item O Requisitante seleciona a opção de consulta do histórico de empréstimos.
+    \item O sistema apresenta os empréstimos concluídos, organizados por ordem cronológica inversa.
+    \item O caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{2a. Ausência de empréstimos ativos:}
+    \begin{enumerate}
+        \item No passo 2, o sistema verifica que o Requisitante não possui empréstimos ativos.
+        \item O sistema apresenta uma mensagem informativa, indicando que não existem empréstimos ativos.
+        \item O Requisitante pode prosseguir para a consulta do histórico, no passo 4.
+    \end{enumerate}
+
+    \item \textbf{4a. Ausência de histórico de empréstimos:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que não existem empréstimos anteriormente concluídos.
+        \item O sistema apresenta uma mensagem informativa, indicando que não existem registos no histórico.
+        \item O caso de utilização termina.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} A informação relativa aos empréstimos ativos e ao histórico do Requisitante é apresentada, sem que a consulta provoque alterações aos registos ou ao estado dos exemplares.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC09: Gerir Estado dos Exemplares
+% -----------------------------------------------------------------------------
+\subsubsection{UC09 -- Gerir Estado dos Exemplares}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC09 -- Gerir Estado dos Exemplares} \\ \hline
+\textbf{Resumo} & Permite ao Bibliotecário atualizar o estado operacional de um exemplar físico, por exemplo, para indicar que se encontra em manutenção ou que foi dado como perdido. \\ \hline
+\textbf{Atores} & Bibliotecário (iniciador). \\ \hline
+\textbf{Pré-condições} & O Bibliotecário encontra-se autenticado no sistema e possui permissões para gerir os exemplares do acervo. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC09 -- Gerir Estado dos Exemplares}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Bibliotecário pesquisa um exemplar através da introdução do respetivo identificador.
+    \item O sistema apresenta a ficha do exemplar, incluindo a respetiva identificação, localização e estado operacional.
+    \item O Bibliotecário seleciona a opção de alteração do estado operacional.
+    \item O Bibliotecário seleciona o novo estado pretendido, como \texttt{Em Manutenção} ou \texttt{Perdido}, e introduz uma justificação para a alteração.
+    \item O sistema valida a alteração solicitada e atualiza o estado operacional do exemplar.
+    \item O sistema regista a alteração no histórico do exemplar, incluindo a data, o estado anterior, o novo estado e a justificação.
+    \item O sistema apresenta uma mensagem de confirmação e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Exemplar associado a um empréstimo ativo:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que o exemplar se encontra associado a um empréstimo ativo.
+        \item O sistema informa o Bibliotecário de que a alteração do estado operacional não pode ser efetuada diretamente enquanto o empréstimo não for regularizado.
+        \item O Bibliotecário deve registar primeiro a devolução do exemplar (UC02). Nesta versão, considera-se que os exemplares emprestados não se extraviam, pelo que só um exemplar que não esteja emprestado pode ser dado como perdido.
+        \item O caso de utilização termina sem que seja efetuada a alteração solicitada.
+    \end{enumerate}
+
+    \item \textbf{4b. Estado pretendido incompatível com a situação do exemplar:}
+    \begin{enumerate}
+        \item No passo 4, o sistema identifica que a alteração solicitada não é permitida pelas regras de transição de estados.
+        \item O sistema informa o Bibliotecário do motivo da rejeição.
+        \item O caso de utilização termina sem alterações ao registo do exemplar.
+    \end{enumerate}
+
+    \item \textbf{5a. Fim da manutenção do exemplar:}
+    \begin{enumerate}
+        \item No passo 5, o sistema verifica que o exemplar passa do estado \texttt{Em Manutenção} para \texttt{Disponível}.
+        \item O sistema executa o UC06 -- Atribuir Exemplar a Reserva (\texttt{<<include>>}), que atribui o exemplar à reserva seguinte na fila de espera ou o deixa no estado \texttt{Disponível}.
+        \item O caso de utilização prossegue no passo 6.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} O estado operacional do exemplar é atualizado, quando a alteração é válida, e o respetivo histórico é conservado para consulta posterior.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC10: Consultar Relatórios de Utilização
+% -----------------------------------------------------------------------------
+\subsubsection{UC10 -- Consultar Relatórios de Utilização}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC10 -- Consultar Relatórios de Utilização} \\ \hline
+\textbf{Resumo} & Permite ao Gestor consultar e analisar indicadores estatísticos relativos à utilização do acervo e à atividade da biblioteca. \\ \hline
+\textbf{Atores} & Gestor (iniciador). \\ \hline
+\textbf{Pré-condições} & O Gestor encontra-se autenticado no sistema e possui permissões de consulta dos relatórios de utilização. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC10 -- Consultar Relatórios de Utilização}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Gestor acede à área de relatórios e estatísticas.
+    \item O Gestor seleciona o tipo de relatório pretendido, como a taxa de rotação do acervo, as obras mais requisitadas, as reservas não satisfeitas por categoria ou o histórico de atrasos.
+    \item O Gestor define o intervalo temporal a considerar na análise, como um mês, um trimestre ou um ano letivo.
+    \item O sistema processa os dados registados e apresenta os resultados através de indicadores, gráficos e tabelas.
+    \item O Gestor pode, opcionalmente, solicitar a exportação do relatório em formato PDF ou CSV.
+    \item Caso tenha sido solicitada a exportação, o sistema gera o ficheiro correspondente.
+    \item O caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Ausência de dados no período selecionado:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que não existem dados suficientes para gerar o relatório no intervalo temporal selecionado.
+        \item O sistema informa o Gestor da ausência de resultados para os critérios definidos.
+        \item O Gestor pode alterar o intervalo temporal ou os critérios de pesquisa, regressando ao passo 2 ou 3.
+    \end{enumerate}
+
+    \item \textbf{6a. Falha na exportação do relatório:}
+    \begin{enumerate}
+        \item No passo 6, o sistema não consegue gerar o ficheiro no formato selecionado.
+        \item O sistema informa o Gestor da falha e mantém os resultados disponíveis para consulta no ecrã.
+        \item O caso de utilização termina.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} Os indicadores e relatórios solicitados são apresentados ao Gestor e, quando aplicável, o ficheiro exportado fica disponível para consulta ou transferência. A consulta e a exportação não alteram os registos do acervo ou dos utilizadores.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC11: Registar Conta
+% -----------------------------------------------------------------------------
+\subsubsection{UC11 -- Registar Conta}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC11 -- Registar Conta} \\ \hline
+\textbf{Resumo} & Permite a um Utilizador Não Registado criar a sua própria conta de Requisitante, indicando o nome, o nome de utilizador, o email, a palavra-passe e o código de autorização fornecido pela biblioteca. \\ \hline
+\textbf{Atores} & Utilizador Não Registado (iniciador). \\ \hline
+\textbf{Pré-condições} & O utilizador não tem uma sessão iniciada no sistema e recebeu um código de autorização emitido pela biblioteca (UC13). \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC11 -- Registar Conta}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Utilizador Não Registado seleciona a opção de criação de conta.
+    \item O sistema apresenta o formulário de registo.
+    \item O Utilizador introduz o nome, o nome de utilizador, o email, a palavra-passe, que repete num segundo campo para confirmação, e o código de autorização.
+    \item O sistema valida os dados introduzidos, verifica que o nome de utilizador e o email não estão associados a outra conta e que o código de autorização se encontra no estado \texttt{Válido}.
+    \item O sistema cria a conta de Requisitante no estado \texttt{Ativa}, atribui-lhe um número de leitor e altera o estado do código de autorização para \texttt{Utilizado}.
+    \item O sistema apresenta uma mensagem de confirmação e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Nome de utilizador ou email já registado:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que o nome de utilizador ou o email já pertence a outra conta.
+        \item O sistema indica qual dos dados já está em uso, mantendo preenchidos os restantes campos.
+        \item O Utilizador corrige o dado indicado, regressando ao passo 3.
+    \end{enumerate}
+
+    \item \textbf{4b. Dados inválidos:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que existe um campo obrigatório por preencher, que o email não tem um formato válido ou que as duas palavras-passe introduzidas não coincidem.
+        \item O sistema assinala os campos a corrigir.
+        \item O Utilizador corrige os dados, regressando ao passo 3.
+    \end{enumerate}
+
+    \item \textbf{4c. Código de autorização não aceite:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que o código de autorização não existe, já foi utilizado ou ultrapassou a data de validade.
+        \item O sistema informa que o código não é válido e que deve ser pedido um novo código no balcão de atendimento, sem criar a conta.
+        \item O Utilizador pode introduzir outro código, regressando ao passo 3, ou abandonar o registo, terminando o caso de utilização.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} Fica registada uma conta de Requisitante ativa, com um nome de utilizador e um email únicos no sistema, e o código de autorização usado fica no estado \texttt{Utilizado}. A partir deste momento, o utilizador pode iniciar sessão através do UC12.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC12: Autenticar-se
+% -----------------------------------------------------------------------------
+\subsubsection{UC12 -- Autenticar-se}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC12 -- Autenticar-se} \\ \hline
+\textbf{Resumo} & Permite a um Utilizador Registado iniciar sessão com o nome de utilizador e a palavra-passe, para aceder às funcionalidades do seu perfil. \\ \hline
+\textbf{Atores} & Utilizador Registado (iniciador): Requisitante, Bibliotecário ou Gestor. \\ \hline
+\textbf{Pré-condições} & O utilizador possui uma conta registada no sistema e não tem uma sessão iniciada. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC12 -- Autenticar-se}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Utilizador seleciona a opção de início de sessão.
+    \item O sistema solicita o nome de utilizador e a palavra-passe.
+    \item O Utilizador introduz as credenciais.
+    \item O sistema valida as credenciais introduzidas.
+    \item O sistema inicia a sessão e identifica o perfil associado à conta (Requisitante, Bibliotecário ou Gestor).
+    \item O sistema apresenta a página inicial do perfil, com as funcionalidades a que o utilizador tem acesso, e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Cenários Alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Credenciais inválidas:}
+    \begin{enumerate}
+        \item No passo 4, o sistema verifica que o nome de utilizador não existe ou que a palavra-passe não corresponde à conta.
+        \item O sistema informa que as credenciais são inválidas, sem indicar qual dos dois dados está incorreto.
+        \item O Utilizador pode introduzir novamente as credenciais, regressando ao passo 2.
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Pós-condições:} O utilizador fica com uma sessão autenticada e acede apenas às funcionalidades do seu perfil.
+
+\vspace{0.5cm}
+
+% -----------------------------------------------------------------------------
+% UC13: Emitir Código de Autorização
+% -----------------------------------------------------------------------------
+\subsubsection{UC13 -- Emitir Código de Autorização}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{3.5cm}|p{10cm}|}
+\hline
+\textbf{Nome} & \textbf{UC13 -- Emitir Código de Autorização} \\ \hline
+\textbf{Resumo} & Permite ao Bibliotecário emitir, no balcão de atendimento, um código de autorização que a pessoa utiliza para criar a sua conta de Requisitante. \\ \hline
+\textbf{Atores} & Bibliotecário (iniciador). \\ \hline
+\textbf{Pré-condições} & O Bibliotecário encontra-se autenticado no sistema e confirmou presencialmente a identidade da pessoa e o seu direito a utilizar os serviços da biblioteca. \\ \hline
+\end{tabular}
+\caption{Ficha do caso de utilização UC13 -- Emitir Código de Autorização}
+\end{table}
+
+\paragraph{Cenário Principal (Fluxo Normal):}
+\begin{enumerate}
+    \item O caso de utilização inicia-se quando o Bibliotecário seleciona a opção de emissão de um código de autorização.
+    \item O sistema gera um código único, que só pode ser utilizado num registo.
+    \item O sistema regista o código no estado \texttt{Válido}, com a data de emissão, a data de validade (sete dias após a emissão) e a indicação do Bibliotecário que o emitiu.
+    \item O sistema apresenta o código e a respetiva data de validade.
+    \item O Bibliotecário entrega o código à pessoa e o caso de utilização termina.
+\end{enumerate}
+
+\paragraph{Pós-condições:} Fica registado um código de autorização no estado \texttt{Válido}, que permite criar uma única conta de Requisitante através do UC11 até ao fim do prazo de validade. Terminado esse prazo sem ter sido utilizado, o código passa ao estado \texttt{Expirado}.

@@ -1,0 +1,35 @@
+@startuml componentes
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+package "Frontend (SPA TypeScript + React)" {
+  component "Páginas\n(Vistas)" as PAG
+  component "Cliente da API" as CLI
+}
+
+package "Backend (Kotlin + Spring Boot)" {
+  component "api\n(@RestController)" as API
+  component "dominio\n(@Service, @Entity, DTO,\ninterfaces de repositório)" as DOM
+  component "dados\n(@Repository, Spring Data JPA)" as DAD
+  component "Temporizador\n(@Scheduled)" as TMP
+  component "Segurança\n(Spring Security, sessão)" as SEG
+  interface "API REST\n(JSON)" as REST
+}
+
+database "PostgreSQL" as BD
+
+PAG --> CLI
+CLI --( REST
+REST - API
+SEG ..> API : protege
+API --> DOM
+TMP --> DOM
+DAD ..|> DOM : implementa interfaces
+DAD --> BD : JDBC
+
+note right of DOM
+  organizado por subsistema:
+  catalogo, emprestimos, reservas,
+  contas, relatorios, prazos
+end note
+@enduml

@@ -1,0 +1,27 @@
+@startuml implantacao
+skinparam shadowing false
+
+node "Computador ou dispositivo\ndo utilizador" <<device>> as DEV {
+  node "Navegador Web" <<execution environment>> as NAV
+}
+
+node "Servidor da biblioteca" <<device>> as SRV {
+  node "Docker Compose" <<execution environment>> as DC {
+    node "nginx" <<container>> as NGX {
+      artifact "frontend (ficheiros estáticos)" as AF
+    }
+    node "backend" <<container>> as BE {
+      artifact "bibliogest-backend.jar" as AB
+    }
+    node "postgres" <<container>> as PG {
+      database "bibliogest" as DB
+    }
+  }
+  folder "Cópias de segurança\n(pg_dump diário, 30 dias)" as BK
+}
+
+NAV -- NGX : HTTPS (TLS)\nporta 443
+NGX -- BE : HTTP interno\n(/api)
+BE -- PG : JDBC\nporta 5432
+PG ..> BK : cópia diária
+@enduml

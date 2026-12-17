@@ -1,0 +1,120 @@
+%
+% Capítulo 3 — Modelo de Dinâmica
+%
+\chapter{Modelo de Dinâmica} \label{cap:dynamic-model}
+
+O Modelo de Dinâmica descreve a evolução no tempo das partes do sistema cujo comportamento depende do estado em que se encontram. Para cada uma dessas partes, identificam-se os estados possíveis, os eventos que provocam as transições, as condições de guarda e as ações executadas, representados em diagramas de transição de estado.
+
+\section{Partes com Dinâmica Relevante}
+
+Da análise dos requisitos e do modelo de interação resultam três partes com dinâmica relevante, cujos estados já constam do modelo de domínio:
+
+\begin{itemize}
+    \item \textbf{Exemplar:} o estado operacional determina se o exemplar pode ser emprestado, reservado ou retirado de circulação, e é alterado por cinco casos de utilização (\texttt{UC01}, \texttt{UC02}, \texttt{UC04}, \texttt{UC06} e \texttt{UC09}).
+    \item \textbf{Empréstimo:} o estado indica se o empréstimo está em curso, em atraso ou concluído.
+    \item \textbf{Reserva:} o estado determina a posição da reserva no processo de atribuição de exemplares, desde a fila de espera até ao levantamento.
+\end{itemize}
+
+Outras partes com estado, como a conta do Requisitante e o código de autorização, não pertencem aos casos de utilização realizados neste documento e não são modeladas nesta versão.
+
+Duas transições não são provocadas por uma ação de um utilizador, mas pela passagem do tempo: o atraso de um empréstimo e a expiração de uma reserva. São representadas como eventos temporais (\texttt{when}), verificados periodicamente pelo sistema.
+
+\section{Exemplar}
+
+A Figura~\ref{fig:estados-exemplar} apresenta o diagrama de transição de estado do Exemplar e a Tabela~\ref{tab:transicoes-exemplar} descreve as respetivas transições. O ponto de escolha representa a execução do \texttt{UC06}, que decide se o exemplar livre fica reservado ou disponível.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/estados_exemplar.png}
+    \caption{Diagrama de transição de estado do Exemplar}
+    \label{fig:estados-exemplar}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+\hline
+\textbf{Estado} & \textbf{Evento [guarda] / ação} & \textbf{Estado seguinte} & \textbf{Origem} \\ \hline
+(inicial) & catalogar / atribuir identificador & Disponível & UC04 \\ \hline
+Disponível & registarEmprestimo [conta ativa e limite não atingido] & Emprestado & UC01 \\ \hline
+Reservado & registarEmprestimo [requisitante é o titular da reserva] / concluir reserva & Emprestado & UC01 \\ \hline
+Emprestado & registarDevolucao [danificado] & Em Manutenção & UC02 (4a) \\ \hline
+Emprestado & registarDevolucao [sem danos] / atribuir exemplar & Reservado ou Disponível & UC02, UC06 \\ \hline
+Reservado & reserva cancelada ou expirada / libertar e atribuir exemplar & Reservado ou Disponível & UC07, UC06 \\ \hline
+Em Manutenção & alterarEstado(Disponível) / atribuir exemplar & Reservado ou Disponível & UC09 (5a), UC06 \\ \hline
+Disponível & alterarEstado(Em Manutenção) & Em Manutenção & UC09 \\ \hline
+Disponível, Em Manutenção & alterarEstado(Perdido) & Perdido & UC09 \\ \hline
+\end{tabularx}
+\caption{Transições de estado do Exemplar}
+\label{tab:transicoes-exemplar}
+\end{table}
+
+Qualquer alteração de estado que não conste da tabela é recusada, correspondendo às regras de transição de estados referidas no cenário 4b do \texttt{UC09}. Nesta versão, considera-se que os exemplares emprestados não se extraviam: um exemplar só pode ser dado como perdido quando não está emprestado, e um exemplar emprestado regressa sempre à biblioteca através do registo da devolução (\texttt{UC02}).
+
+\section{Empréstimo}
+
+A Figura~\ref{fig:estados-emprestimo} apresenta o diagrama de transição de estado do Empréstimo e a Tabela~\ref{tab:transicoes-emprestimo} descreve as respetivas transições.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/diagrams/estados_emprestimo.png}
+    \caption{Diagrama de transição de estado do Empréstimo}
+    \label{fig:estados-emprestimo}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+\hline
+\textbf{Estado} & \textbf{Evento [guarda] / ação} & \textbf{Estado seguinte} & \textbf{Origem} \\ \hline
+(inicial) & registarEmprestimo / calcular data limite de devolução & Ativo & UC01 \\ \hline
+Ativo & when(data atual > data limite de devolução) & Em Atraso & temporal \\ \hline
+Ativo & registarDevolucao / registar data e hora da devolução & Concluído & UC02 \\ \hline
+Em Atraso & registarDevolucao / registar data e hora da devolução e o atraso & Concluído & UC02 (3a) \\ \hline
+\end{tabularx}
+\caption{Transições de estado do Empréstimo}
+\label{tab:transicoes-emprestimo}
+\end{table}
+
+\section{Reserva}
+
+A Figura~\ref{fig:estados-reserva} apresenta o diagrama de transição de estado da Reserva e a Tabela~\ref{tab:transicoes-reserva} descreve as respetivas transições.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/diagrams/estados_reserva.png}
+    \caption{Diagrama de transição de estado da Reserva}
+    \label{fig:estados-reserva}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+\hline
+\textbf{Estado} & \textbf{Evento [guarda] / ação} & \textbf{Estado seguinte} & \textbf{Origem} \\ \hline
+(inicial) & reservarObra / posição no fim da fila de espera & Pendente & UC03 \\ \hline
+Pendente & atribuirExemplar / definir data limite de levantamento & Aguardando Levantamento & UC06 \\ \hline
+Pendente & cancelar & Cancelada & UC07 \\ \hline
+Aguardando Levantamento & registarEmprestimo [requisitante é o titular] & Concluída & UC01 \\ \hline
+Aguardando Levantamento & cancelar / libertar exemplar e atribuí-lo (UC06) & Cancelada & UC07 (5a) \\ \hline
+Aguardando Levantamento & when(data atual > data limite de levantamento) / libertar exemplar e atribuí-lo (UC06) & Expirada & temporal \\ \hline
+\end{tabularx}
+\caption{Transições de estado da Reserva}
+\label{tab:transicoes-reserva}
+\end{table}
+
+Os estados \texttt{Concluída}, \texttt{Cancelada} e \texttt{Expirada} são finais: a reserva deixa de participar na fila de espera, mas o seu registo é conservado no histórico.
+
+\section{Validação}
+
+O modelo de dinâmica foi verificado face aos requisitos especificados:
+
+\begin{itemize}
+    \item cada transição tem origem num passo ou cenário de um caso de utilização, indicado nas tabelas, ou num evento temporal associado a uma data definida no modelo de domínio (\texttt{dataLimiteDevolucao} e \texttt{dataLimiteLevantamento});
+    \item os estados correspondem aos valores dos tipos enumerados \texttt{EstadoOperacional}, \texttt{EstadoEmprestimo} e \texttt{EstadoReserva} do modelo de domínio;
+    \item as transições respeitam as regras de negócio do modelo de domínio, nomeadamente a unicidade do empréstimo ativo, a atribuição exclusiva de um exemplar a uma reserva e a ordem de criação das reservas na fila de espera;
+    \item os diagramas de sequência do Capítulo~\ref{cap:interaction-model} executam as mesmas alterações de estado que as transições aqui descritas.
+\end{itemize}

@@ -1,0 +1,147 @@
+%
+% Capítulo 4 — Arquitetura Lógica
+%
+\chapter{Arquitetura Lógica} \label{cap:logical-architecture}
+
+A arquitetura lógica descreve a organização das partes do sistema e as respetivas relações, de forma independente das tecnologias de implementação. Resulta da realização dos casos de utilização (Capítulo~\ref{cap:interaction-model}) e do modelo de dinâmica (Capítulo~\ref{cap:dynamic-model}), e organiza-se em mecanismos, que realizam funcionalidades concretas, agrupados em subsistemas.
+
+\section{Princípios e Padrões}
+
+A solução segue uma \textbf{arquitetura em três camadas}, em que cada camada só depende da camada imediatamente abaixo:
+
+\begin{itemize}
+    \item \textbf{Apresentação:} interação com os utilizadores, organizada segundo o padrão \textbf{Modelo-Vista-Controlador (MVC)}. As Vistas apresentam a informação e recolhem os dados introduzidos; os Controladores recebem os pedidos das Vistas, validam e convertem os dados de entrada e invocam os serviços da camada de Domínio.
+
+    \item \textbf{Domínio:} regras de negócio e coordenação das funcionalidades. Contém os Serviços, as Entidades, os tipos enumerados, os Objetos de Transferência de Dados (DTOs) e as interfaces de repositório.
+
+    \item \textbf{Acesso a Dados:} persistência da informação, através das implementações das interfaces de repositório.
+\end{itemize}
+
+Os padrões aplicados e o respetivo contributo para a coesão e para a redução do acoplamento são os seguintes:
+
+\begin{itemize}
+    \item \textbf{MVC:} separa a apresentação da informação do tratamento dos pedidos, permitindo alterar as Vistas sem alterar os Controladores nem o Domínio.
+
+    \item \textbf{Repositório (\textit{Repository}) e Objeto de Acesso a Dados (DAO):} cada interface de repositório agrupa as operações de acesso aos dados de uma entidade; as implementações (\texttt{RepositorioXDAO}) encapsulam o mecanismo de persistência.
+
+    \item \textbf{Inversão de dependência:} as interfaces de repositório são definidas na camada de Domínio e implementadas na camada de Acesso a Dados. As regras de negócio não dependem da forma como os dados são guardados.
+
+    \item \textbf{Objeto de Transferência de Dados (DTO):} os serviços devolvem à camada de Apresentação estruturas simples e imutáveis, definidas na camada de Domínio, em vez das entidades, reduzindo o acoplamento entre as duas camadas.
+\end{itemize}
+
+\section{Arquitetura de Mecanismos}
+
+Os casos de utilização realizados dão origem a quatro mecanismos. Os diagramas de classes apresentam apenas os atributos e as operações relevantes para cada mecanismo, com as operações identificadas nos diagramas de sequência. As implementações das interfaces de repositório pertencem à camada de Acesso a Dados do subsistema de cada entidade.
+
+\subsection{Mecanismo de Empréstimos}
+
+Realiza o \texttt{UC01} e o \texttt{UC02} (Figura~\ref{fig:mec-emprestimos}). O \texttt{ServicoEmprestimo} valida o Requisitante, verifica a disponibilidade do exemplar e o limite de empréstimos e regista o empréstimo. O \texttt{ServicoDevolucao} conclui o empréstimo e invoca o \texttt{ServicoAtribuicaoReserva}, do mecanismo de Reservas, para decidir o destino do exemplar devolvido.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/mecanismo_emprestimos.png}
+    \caption{Diagrama de classes do mecanismo de Empréstimos}
+    \label{fig:mec-emprestimos}
+\end{figure}
+
+\subsection{Mecanismo de Reservas}
+
+Realiza o \texttt{UC03} e o \texttt{UC06} (Figura~\ref{fig:mec-reservas}). O \texttt{ServicoReserva} regista as reservas na fila de espera de cada obra e trata o seu cancelamento. O \texttt{ServicoAtribuicaoReserva} atribui um exemplar livre à reserva pendente mais antiga, respeitando a ordem de criação das reservas, e é partilhado pelos casos de utilização que libertam exemplares (\texttt{UC02}, \texttt{UC07} e \texttt{UC09}) e pelo mecanismo de Verificação de Prazos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/mecanismo_reservas.png}
+    \caption{Diagrama de classes do mecanismo de Reservas}
+    \label{fig:mec-reservas}
+\end{figure}
+
+\subsection{Mecanismo de Catálogo}
+
+Realiza o \texttt{UC04} e o \texttt{UC05} (Figura~\ref{fig:mec-catalogo}). O \texttt{ServicoCatalogacao} regista obras (\texttt{Livro} ou \texttt{Revista}) e exemplares, evitando registos duplicados. O \texttt{ServicoConsulta} pesquisa as obras e devolve, para cada uma, os dados gerais e a indicação de existirem exemplares livres, sem expor os exemplares.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/mecanismo_catalogo.png}
+    \caption{Diagrama de classes do mecanismo de Catálogo}
+    \label{fig:mec-catalogo}
+\end{figure}
+
+\subsection{Mecanismo de Verificação de Prazos}
+
+Realiza os eventos temporais do modelo de dinâmica (Figura~\ref{fig:mec-prazos}). Um \texttt{Temporizador} ativa periodicamente o \texttt{ServicoPrazos}, que marca como \texttt{EM\_ATRASO} os empréstimos com a data limite ultrapassada e como \texttt{EXPIRADA} as reservas cujo prazo de levantamento terminou. Neste último caso, o exemplar libertado é entregue ao \texttt{ServicoAtribuicaoReserva}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/mecanismo_prazos.png}
+    \caption{Diagrama de classes do mecanismo de Verificação de Prazos}
+    \label{fig:mec-prazos}
+\end{figure}
+
+\section{Arquitetura Geral de Subsistemas}
+
+Os mecanismos agrupam-se em seis subsistemas coesos, cada um atravessando as três camadas (Figura~\ref{fig:arquitetura-geral}):
+
+\begin{itemize}
+    \item \textbf{Catálogo:} obras bibliográficas e exemplares (mecanismo de Catálogo). É o subsistema a que pertence a entidade \texttt{Exemplar}.
+    \item \textbf{Empréstimos:} registo de empréstimos e devoluções (mecanismo de Empréstimos).
+    \item \textbf{Reservas:} reservas, fila de espera e atribuição de exemplares (mecanismo de Reservas).
+    \item \textbf{Contas:} utilizadores, autenticação, perfis e códigos de autorização (\texttt{UC11} a \texttt{UC13}). É o subsistema a que pertence a entidade \texttt{Requisitante}.
+    \item \textbf{Relatórios:} indicadores e relatórios de gestão (\texttt{UC10}).
+    \item \textbf{Prazos:} verificação periódica dos prazos de devolução e de levantamento (mecanismo de Verificação de Prazos).
+\end{itemize}
+
+Os subsistemas Contas e Relatórios são identificados para completar a arquitetura geral, mas os respetivos casos de utilização não são realizados neste documento.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/arquitetura_geral.png}
+    \caption{Arquitetura geral de subsistemas}
+    \label{fig:arquitetura-geral}
+\end{figure}
+
+As dependências entre subsistemas, na camada de Domínio, não formam ciclos: o Catálogo e as Contas não dependem de outros subsistemas; as Reservas dependem do Catálogo e das Contas; os Empréstimos dependem das Reservas, do Catálogo e das Contas; os Relatórios e os Prazos dependem dos subsistemas cujos dados consultam ou alteram. A camada de Apresentação depende da camada de Domínio, e a camada de Acesso a Dados implementa as interfaces de repositório definidas na camada de Domínio.
+
+\section{Verificação}
+
+A Tabela~\ref{tab:verificacao-uc} relaciona os casos de utilização com os mecanismos e subsistemas que os realizam, e a Tabela~\ref{tab:verificacao-rs} indica como a arquitetura lógica responde aos requisitos suplementares.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline
+\textbf{Caso de utilização} & \textbf{Mecanismo} & \textbf{Subsistema} \\ \hline
+UC01 Emprestar Exemplar & Empréstimos & Empréstimos \\ \hline
+UC02 Devolver Exemplar & Empréstimos (inclui o UC06) & Empréstimos \\ \hline
+UC03 Reservar Obra & Reservas & Reservas \\ \hline
+UC04 Catalogar Obra & Catálogo & Catálogo \\ \hline
+UC05 Consultar Catálogo & Catálogo & Catálogo \\ \hline
+UC06 Atribuir Exemplar a Reserva & Reservas & Reservas \\ \hline
+UC07 Cancelar Reserva & Reservas (\texttt{ServicoReserva.cancelarReserva}) & Reservas \\ \hline
+UC08 Consultar Empréstimos e Histórico & --- (não realizado) & Empréstimos \\ \hline
+UC09 Gerir Estado dos Exemplares & --- (não realizado; inclui o UC06) & Catálogo \\ \hline
+UC10 Consultar Relatórios & --- (não realizado) & Relatórios \\ \hline
+UC11 a UC13 Contas & --- (não realizados) & Contas \\ \hline
+Eventos temporais (Capítulo~\ref{cap:dynamic-model}) & Verificação de Prazos & Prazos \\ \hline
+\end{tabularx}
+\caption{Casos de utilização, mecanismos e subsistemas}
+\label{tab:verificacao-uc}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Requisitos} & \textbf{Resposta da arquitetura lógica} \\ \hline
+RS01, RS02, RS03, RS04 (usabilidade) & Mecanismo de apresentação (Vistas e Controladores), separado do Domínio, que permite adaptar a interface sem alterar as regras de negócio \\ \hline
+RS05, RS06, RS07 (desempenho) & Pesquisas executadas pelos repositórios com os critérios do utilizador; os serviços devolvem DTOs apenas com os dados necessários \\ \hline
+RS09 (integridade dos dados) & Cada operação de um serviço que altera vários objetos é executada como uma unidade única: ou se guardam todas as alterações ou nenhuma \\ \hline
+RS10, RS12, RS13 (segurança) & Subsistema Contas: proteção das credenciais, controlo de acesso por perfil e códigos de autorização \\ \hline
+RS08, RS11, RS14 (fiabilidade, comunicação, compatibilidade) & Dependem da tecnologia e da implantação \\ \hline
+\end{tabularx}
+\caption{Resposta da arquitetura lógica aos requisitos suplementares}
+\label{tab:verificacao-rs}
+\end{table}
+
+Todos os requisitos suplementares são concretizados na arquitetura detalhada (Tabela~\ref{tab:verificacao-detalhada}).

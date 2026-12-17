@@ -1,0 +1,44 @@
+@startuml arquitetura_geral
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ranksep 50
+
+package "Apresentação" as AP {
+  rectangle "Catálogo" as AP_CAT
+  rectangle "Empréstimos" as AP_EMP
+  rectangle "Reservas" as AP_RES
+  rectangle "Contas" as AP_CON
+  rectangle "Relatórios" as AP_REL
+}
+
+package "Domínio" as DO {
+  rectangle "Prazos" <<subsistema>> as PRA
+  rectangle "Relatórios" <<subsistema>> as REL
+  rectangle "Empréstimos" <<subsistema>> as EMP
+  rectangle "Reservas" <<subsistema>> as RES
+  rectangle "Catálogo" <<subsistema>> as CAT
+  rectangle "Contas" <<subsistema>> as CON
+}
+
+package "Acesso a Dados" as AD {
+  rectangle "Catálogo" as AD_CAT
+  rectangle "Empréstimos" as AD_EMP
+  rectangle "Reservas" as AD_RES
+  rectangle "Contas" as AD_CON
+  rectangle "Relatórios" as AD_REL
+}
+
+AP -down.> DO : <<usa>>
+AD -up.> DO : <<implementa interfaces>>
+
+EMP ..> RES
+EMP ..> CAT
+EMP ..> CON
+RES ..> CAT
+RES ..> CON
+REL ..> EMP
+REL ..> RES
+REL ..> CAT
+PRA ..> EMP
+PRA ..> RES
+@enduml

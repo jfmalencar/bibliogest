@@ -1,0 +1,73 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+skinparam nodesep 20
+skinparam ranksep 30
+
+actor "Utilizador" as Utilizador <<Abstrato>>
+actor "Utilizador Não Registado" as N_Registado
+actor "Utilizador Registado" as Registado <<Abstrato>>
+actor "Requisitante" as Requisitante
+actor "Bibliotecário" as Bibliotecario
+actor "Gestor" as Gestor
+
+Utilizador <|-- N_Registado
+Utilizador <|-- Registado
+Registado <|-- Requisitante
+Registado <|-- Bibliotecario
+Registado <|-- Gestor
+
+rectangle "BiblioGest\n(Sistema de Gestão de Biblioteca)" {
+
+    package "Catálogo Público" {
+        usecase "UC05 - Consultar\nCatálogo Público" as UC05
+    }
+
+    package "Contas e Autenticação" {
+        usecase "UC11 - Registar\nConta" as UC11
+        usecase "UC12 - Autenticar-se" as UC12
+        usecase "UC13 - Emitir Código\nde Autorização" as UC13
+    }
+
+    package "Serviços do Requisitante" {
+        usecase "UC03 - Reservar Obra\nBibliográfica" as UC03
+        usecase "UC07 - Cancelar\nReserva" as UC07
+        usecase "UC08 - Consultar Empréstimos\ne Histórico" as UC08
+    }
+
+    package "Operações de Atendimento e Acervo" {
+        usecase "UC01 - Emprestar\nExemplar" as UC01
+        usecase "UC02 - Devolver\nExemplar" as UC02
+        usecase "UC06 - Atribuir Exemplar\na Reserva" as UC06
+        usecase "UC04 - Catalogar Obra\nBibliográfica" as UC04
+        usecase "UC09 - Gerir Estado\ndos Exemplares" as UC09
+    }
+
+    package "Apoio à Gestão" {
+        usecase "UC10 - Consultar Relatórios\nde Utilização" as UC10
+    }
+
+
+}
+
+Utilizador -- UC05
+Requisitante -- UC03
+Requisitante -- UC07
+Requisitante -- UC08
+
+Bibliotecario -- UC01
+Bibliotecario -- UC02
+Bibliotecario -- UC04
+Bibliotecario -- UC09
+
+Gestor -- UC10
+
+N_Registado -- UC11
+Registado -- UC12
+Bibliotecario -- UC13
+
+UC02 ..> UC06 : <<include>>
+UC07 ..> UC06 : <<include>>
+UC09 ..> UC06 : <<include>>
+@enduml

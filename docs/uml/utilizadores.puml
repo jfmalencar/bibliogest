@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam actorStyle stickman
+skinparam nodesep 20
+
+actor "Utilizador" as Utilizador
+
+actor "Utilizador Não Registado" as N_Registado
+actor "Utilizador Registado" as Registado
+
+Utilizador <|-down- Registado
+Utilizador <|-down- N_Registado
+
+actor "Requisitante" as Requisitante
+actor "Gestor" as Gestor
+actor "Bibliotecário" as Bibliotecário
+
+Registado <|-- Requisitante
+Registado <|-- Gestor
+Registado <|-- Bibliotecário
+@enduml

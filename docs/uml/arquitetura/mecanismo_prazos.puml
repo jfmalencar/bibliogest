@@ -1,0 +1,52 @@
+@startuml mecanismo_prazos
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+
+package "Domínio" {
+  class Temporizador <<boundary>> {
+    +periodo
+  }
+  package "Serviços" {
+    class ServicoPrazos <<control>> {
+      +verificarAtrasos(dataAtual)
+      +verificarReservasExpiradas(dataAtual)
+    }
+    class ServicoAtribuicaoReserva <<control>> {
+      +atribuirExemplar(exemplar) : ResultadoAtribuicao
+    }
+  }
+  package "Interfaces de Repositório" {
+    interface IRepositorioEmprestimo {
+      +obterAtivosComPrazoUltrapassado(dataAtual) : List<Emprestimo>
+      +guardar(emprestimo)
+    }
+    interface IRepositorioReserva {
+      +obterAguardandoComPrazoUltrapassado(dataAtual) : List<Reserva>
+      +guardar(reserva)
+    }
+  }
+  package "Entidades" {
+    class Emprestimo <<entity>> {
+      +registarAtraso()
+    }
+    class Reserva <<entity>> {
+      +expirar()
+    }
+  }
+}
+
+Temporizador -down-> ServicoPrazos : ativa periodicamente
+ServicoPrazos -down-> IRepositorioEmprestimo
+ServicoPrazos -down-> IRepositorioReserva
+ServicoPrazos -right-> ServicoAtribuicaoReserva : liberta o exemplar\nda reserva expirada
+IRepositorioEmprestimo -[hidden]down- Emprestimo
+IRepositorioReserva -[hidden]down- Reserva
+ServicoPrazos ..> Emprestimo : Ativo → Em Atraso
+ServicoPrazos ..> Reserva : Aguardando Levantamento\n→ Expirada
+
+note right of ServicoPrazos : realiza os eventos temporais\ndo modelo de dinâmica (Capítulo 3)
+@enduml

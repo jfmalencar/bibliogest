@@ -1,0 +1,30 @@
+@startuml estados_exemplar
+skinparam shadowing false
+hide empty description
+
+state "Disponível" as DISP
+state "Emprestado" as EMP
+state "Reservado" as RES
+state "Em Manutenção" as MAN
+state "Perdido" as PER
+state "atribuição\n(UC06)" as ATR <<choice>>
+
+[*] --> DISP : catalogar /\natribuir identificador
+DISP --> EMP : registarEmprestimo\n[conta ativa e limite não atingido]
+RES --> EMP : registarEmprestimo\n[requisitante é o titular da reserva]\n/ concluir reserva
+EMP --> MAN : registarDevolucao [danificado]
+EMP --> ATR : registarDevolucao [sem danos]
+RES --> ATR : reserva cancelada ou expirada\n/ libertar exemplar
+MAN --> ATR : alterarEstado(Disponível)
+ATR --> RES : [existe reserva elegível]\n/ reserva aguarda levantamento
+ATR --> DISP : [não existe reserva elegível]
+DISP --> MAN : alterarEstado(Em Manutenção)
+DISP --> PER : alterarEstado(Perdido)
+MAN --> PER : alterarEstado(Perdido)
+
+note right of EMP
+  Nesta versão, considera-se que
+  os exemplares emprestados
+  não se extraviam.
+end note
+@enduml

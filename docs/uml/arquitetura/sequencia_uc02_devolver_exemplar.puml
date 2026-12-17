@@ -1,0 +1,43 @@
+@startuml sequencia_uc02_devolver_exemplar
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+hide footbox
+
+actor "Bibliotecário" as Bib
+boundary "VistaDevolucao" as Vista
+control "ControladorDevolucao" as Ctrl
+control "ServicoDevolucao" as Serv
+control "ServicoAtribuicaoReserva" as SAtr
+participant "IRepositorioEmprestimo" as REmp <<interface>>
+participant "IRepositorioExemplar" as RExe <<interface>>
+
+Bib -> Vista : introduzir identificador do exemplar\n(e assinalar danos, se existirem)
+activate Vista
+Vista -> Ctrl : registarDevolucao(idExemplar, danificado)
+activate Ctrl
+Ctrl -> Serv : registarDevolucao(idExemplar, danificado)
+activate Serv
+Serv -> REmp : obterEmprestimoAtivo(idExemplar)
+REmp --> Serv : emprestimo
+Serv -> RExe : obterPorId(idExemplar)
+RExe --> Serv : exemplar
+opt 3a: data limite ultrapassada
+    Serv -> Serv : registar atraso no emprestimo
+end
+Serv -> Serv : emprestimo.concluir(dataHoraDevolucao)\nemprestimo.estado = CONCLUIDO
+alt 4a: exemplar danificado
+    Serv -> Serv : exemplar.estadoConservacao = DANIFICADO\nexemplar.estado = EM_MANUTENCAO
+else exemplar em bom estado
+    ref over Serv, SAtr, RExe : UC06 -- Atribuir Exemplar a Reserva\natribuirExemplar(exemplar) : resultado
+end
+Serv -> REmp : guardar(emprestimo)
+Serv -> RExe : guardar(exemplar)
+note right of Serv : operação única:\nou se guardam todas\nas alterações ou nenhuma
+Serv --> Ctrl : DTOConfirmacaoDevolucao
+deactivate Serv
+Ctrl --> Vista : DTOConfirmacaoDevolucao
+deactivate Ctrl
+Vista --> Bib : apresentar confirmação, atraso (se existir)\ne destino do exemplar
+deactivate Vista
+@enduml

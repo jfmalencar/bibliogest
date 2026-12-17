@@ -1,0 +1,187 @@
+%
+% Capítulo 5 — Arquitetura Detalhada
+%
+\chapter{Arquitetura Detalhada} \label{cap:detailed-architecture}
+
+A arquitetura detalhada concretiza a arquitetura lógica do Capítulo~\ref{cap:logical-architecture} nas tecnologias escolhidas para a implementação. Especifica a estrutura interna e o comportamento dos elementos, as interfaces entre as partes do sistema, a arquitetura de teste e os modelos de implementação e de implantação.
+
+\section{Tecnologias}
+
+\begin{itemize}
+    \item \textbf{Backend:} linguagem Kotlin, executada na Java Virtual Machine, com a plataforma Spring Boot. Utilizam-se o Spring Web, para a API REST, o Spring Data JPA, para a persistência, e o Spring Security, para a autenticação e o controlo de acessos.
+    \item \textbf{Frontend:} aplicação de página única (\textit{Single Page Application}) em TypeScript, com a biblioteca React.
+    \item \textbf{Base de dados:} sistema de gestão de base de dados relacional PostgreSQL.
+\end{itemize}
+
+\section{Estrutura Detalhada}
+
+A Tabela~\ref{tab:correspondencia} indica como cada tipo de elemento da arquitetura lógica é concretizado na plataforma.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Arquitetura lógica} & \textbf{Concretização} \\ \hline
+Vista & Página ou componente React, em TypeScript \\ \hline
+Controlador & Classe Kotlin anotada com \texttt{@RestController}; no frontend, um módulo cliente da API em TypeScript realiza os pedidos HTTP \\ \hline
+Serviço & Classe Kotlin anotada com \texttt{@Service} \\ \hline
+Entidade & Classe Kotlin anotada com \texttt{@Entity} (JPA); a herança \texttt{ObraBibliografica} → \texttt{Livro}/\texttt{Revista} usa \texttt{@Inheritance(strategy = JOINED)} \\ \hline
+Tipo enumerado & \texttt{enum class} Kotlin, guardada como texto (\texttt{@Enumerated(STRING)}) \\ \hline
+DTO & \texttt{data class} Kotlin, com o tipo correspondente em TypeScript no frontend \\ \hline
+Interface de repositório & Interface Kotlin no pacote de domínio do subsistema \\ \hline
+Implementação do repositório (DAO) & Classe Kotlin anotada com \texttt{@Repository}, que implementa a interface de domínio e usa internamente uma interface do Spring Data JPA \\ \hline
+Temporizador & Método anotado com \texttt{@Scheduled} \\ \hline
+\end{tabularx}
+\caption{Correspondência entre a arquitetura lógica e a plataforma}
+\label{tab:correspondencia}
+\end{table}
+
+O código do backend organiza-se em pacotes \texttt{pt.isel.bibliogest.<subsistema>.\{api, dominio, dados\}}, um por subsistema (\texttt{catalogo}, \texttt{emprestimos}, \texttt{reservas}, \texttt{contas}, \texttt{relatorios} e \texttt{prazos}) e por camada. As associações entre entidades são implementadas com \texttt{@ManyToOne} e \texttt{@OneToMany}, e os atributos das entidades são privados, sendo alterados apenas através das operações das próprias entidades (por exemplo, \texttt{Emprestimo.concluir()}).
+
+A separação entre as interfaces de repositório e as respetivas implementações mantém a inversão de dependência da arquitetura lógica: os serviços dependem apenas das interfaces definidas no domínio, e só a camada de Acesso a Dados conhece o Spring Data JPA.
+
+A Figura~\ref{fig:classes-detalhadas} apresenta as classes detalhadas do mecanismo de Empréstimos. Os restantes mecanismos seguem a mesma estrutura, de acordo com a Tabela~\ref{tab:correspondencia}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/classes_detalhadas_emprestimos.png}
+    \caption{Classes detalhadas do mecanismo de Empréstimos}
+    \label{fig:classes-detalhadas}
+\end{figure}
+
+\section{Comportamento Detalhado}
+
+\subsection{Transações e concorrência}
+
+Cada operação de um serviço que altera dados é anotada com \texttt{@Transactional}: as alterações são guardadas em conjunto no fim da operação ou, em caso de erro, nenhuma é guardada.
+
+Para garantir a integridade dos dados quando vários utilizadores atuam em simultâneo (RS09), utiliza-se o \textbf{bloqueio otimista}:
+
+\begin{itemize}
+    \item a entidade \texttt{Exemplar} tem um atributo de versão (\texttt{@Version}), incrementado em cada alteração;
+    \item se duas operações alterarem o mesmo exemplar ao mesmo tempo, a segunda a terminar falha com \texttt{OptimisticLockingFailureException}, a sua transação é anulada e o utilizador recebe uma mensagem de conflito;
+    \item na base de dados, um índice único parcial impede dois empréstimos ativos (\texttt{ATIVO} ou \texttt{EM\_ATRASO}) para o mesmo exemplar e duas reservas no estado \texttt{AGUARDANDO\_LEVANTAMENTO} para o mesmo exemplar.
+\end{itemize}
+
+\subsection{Algoritmos}
+
+\begin{itemize}
+    \item \textbf{Data limite de devolução:} data do empréstimo somada do prazo de empréstimo. O prazo e o limite de empréstimos ativos por Requisitante são parâmetros de configuração da aplicação.
+    \item \textbf{Fila de espera:} a reserva a atender é a reserva \texttt{PENDENTE} da obra com a data de reserva mais antiga, obtida por uma consulta ordenada por \texttt{dataReserva}.
+    \item \textbf{Verificação de prazos:} o método \texttt{@Scheduled} invoca o \texttt{ServicoPrazos} de hora a hora, que procura os empréstimos ativos e as reservas aguardando levantamento com o prazo ultrapassado e aplica as transições do modelo de dinâmica.
+\end{itemize}
+
+\subsection{Gestão de exceções}
+
+As violações das regras de negócio são sinalizadas por exceções que estendem \texttt{RegraNegocioException}, cada uma com um código próprio, como \texttt{ContaInativaException}, \texttt{ExemplarIndisponivelException}, \texttt{LimiteEmprestimosException}, \texttt{ReservaDuplicadaException} e \texttt{ObraJaRegistadaException}. Uma classe anotada com \texttt{@RestControllerAdvice} converte as exceções em respostas HTTP com um corpo JSON uniforme, com os campos \texttt{codigo} e \texttt{mensagem}:
+
+\begin{itemize}
+    \item \textbf{404 (Not Found):} recurso inexistente, por exemplo um exemplar ou requisitante desconhecido;
+    \item \textbf{409 (Conflict):} conflito de estado, incluindo o bloqueio otimista;
+    \item \textbf{422 (Unprocessable Content):} regra de negócio não cumprida, por exemplo conta inativa ou limite de empréstimos atingido;
+    \item \textbf{400 (Bad Request):} dados de entrada inválidos.
+\end{itemize}
+
+\section{Interfaces}
+
+O frontend comunica com o backend através de uma API REST, com pedidos e respostas em JSON. A Tabela~\ref{tab:api} apresenta as operações que realizam os casos de utilização deste documento.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.3cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{2.1cm}|}
+\hline
+\textbf{Operação} & \textbf{Descrição} & \textbf{UC} & \textbf{Perfil} \\ \hline
+\texttt{GET /api/requisitantes/\{id\}/elegibilidade} & Valida o Requisitante para empréstimo & UC01 & Bibliotecário \\ \hline
+\texttt{POST /api/emprestimos} & Regista um empréstimo (201) & UC01 & Bibliotecário \\ \hline
+\texttt{POST /api/devolucoes} & Regista uma devolução e atribui o exemplar & UC02, UC06 & Bibliotecário \\ \hline
+\texttt{POST /api/obras/\{idObra\}/reservas} & Cria uma reserva (201) & UC03 & Requisitante \\ \hline
+\texttt{DELETE /api/reservas/\{id\}} & Cancela uma reserva (204) & UC07 & Requisitante (titular) \\ \hline
+\texttt{GET /api/obras/verificacao?tipo=\&codigo=} & Verifica se a obra já está registada & UC04 & Bibliotecário \\ \hline
+\texttt{POST /api/obras} & Cataloga uma obra e os exemplares (201) & UC04 & Bibliotecário \\ \hline
+\texttt{POST /api/obras/\{idObra\}/exemplares} & Acrescenta exemplares a uma obra (201) & UC04 & Bibliotecário \\ \hline
+\texttt{GET /api/catalogo?q=\&page=\&size=} & Pesquisa no catálogo & UC05 & Público \\ \hline
+\texttt{GET /api/catalogo/\{idObra\}} & Ficha da obra & UC05 & Público \\ \hline
+\end{tabularx}
+\caption{Operações da API REST}
+\label{tab:api}
+\end{table}
+
+A autenticação usa sessões geridas pelo Spring Security, identificadas por um \textit{cookie} com os atributos \texttt{HttpOnly}, \texttt{Secure} e \texttt{SameSite}, com proteção contra pedidos forjados (CSRF). O acesso a cada operação é controlado pelo perfil do utilizador autenticado; as operações do catálogo público não exigem autenticação.
+
+\section{Arquitetura de Teste}
+
+A arquitetura de teste (Figura~\ref{fig:arquitetura-teste}) considera os três tipos de elementos previstos:
+
+\begin{itemize}
+    \item \textbf{Adaptadores (\textit{stubs}):} implementações em memória das interfaces de repositório, que substituem os DAO nos testes dos serviços, e serviços simulados, que substituem os serviços nos testes dos controladores. A inversão de dependência permite usá-los sem alterar os serviços.
+    \item \textbf{Simulador de interfaces:} simulação da API REST, que responde aos pedidos do frontend com dados de teste e permite testar as páginas sem o backend.
+    \item \textbf{Dados de teste:} conjunto de obras, exemplares, requisitantes, empréstimos e reservas que reproduz os cenários dos casos de utilização, carregado nos \textit{stubs}, no simulador e numa base de dados de teste para os testes de integração.
+\end{itemize}
+
+Cada cenário do modelo de interação, principal ou alternativo, dá origem a pelo menos um caso de teste. Por exemplo, para o \texttt{UC01}, os dados de teste incluem um requisitante com a conta suspensa (3a), um exemplar emprestado (5a) e um requisitante no limite de empréstimos (5b).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/diagrams/arquitetura_teste.png}
+    \caption{Arquitetura de teste}
+    \label{fig:arquitetura-teste}
+\end{figure}
+
+\section{Modelo de Implementação}
+
+O sistema é constituído por três componentes principais (Figura~\ref{fig:componentes}): o frontend, que contém as páginas e o cliente da API; o backend, organizado nas camadas \texttt{api}, \texttt{dominio} e \texttt{dados}, com o temporizador e a componente de segurança; e a base de dados PostgreSQL, acedida pelo backend através de JDBC.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/componentes.png}
+    \caption{Diagrama de componentes}
+    \label{fig:componentes}
+\end{figure}
+
+\section{Modelo de Implantação}
+
+A solução é implantada num servidor da biblioteca com Docker Compose, em três contentores (Figura~\ref{fig:implantacao}):
+
+\begin{itemize}
+    \item \textbf{nginx:} serve os ficheiros estáticos do frontend, recebe as ligações HTTPS dos navegadores e encaminha os pedidos \texttt{/api} para o backend;
+    \item \textbf{backend:} executa a aplicação Spring Boot (\texttt{bibliogest-backend.jar});
+    \item \textbf{postgres:} executa a base de dados, com os dados guardados num volume persistente.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/diagrams/implantacao.png}
+    \caption{Diagrama de implantação}
+    \label{fig:implantacao}
+\end{figure}
+
+\section{Verificação}
+
+A Tabela~\ref{tab:verificacao-detalhada} indica como a arquitetura detalhada concretiza cada requisito suplementar, completando a verificação da arquitetura lógica apresentada no Capítulo~\ref{cap:logical-architecture}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Requisito} & \textbf{Concretização} \\ \hline
+RS01 Interface responsiva & Disposição dos componentes React definida em CSS com grelhas flexíveis e regras por largura de ecrã, entre 360 e 1920 px \\ \hline
+RS02 Suporte multilingue & Ficheiros de tradução em português e inglês no frontend; a mudança de idioma altera apenas o estado da interface, sem nova autenticação. A API devolve códigos de erro, que o frontend traduz \\ \hline
+RS03 Eficiência no atendimento ao balcão & Formulários de empréstimo e devolução utilizáveis só com o teclado: foco automático no campo do identificador, ordem de tabulação definida e confirmação com Enter \\ \hline
+RS04 Facilidade de aprendizagem & Campo único de pesquisa na página inicial do catálogo, com os filtros como opção secundária \\ \hline
+RS05 Tempo de resposta nas pesquisas & Índices no PostgreSQL sobre título, autor, ISBN/ISSN e categoria, e índice de texto para as palavras-chave; resultados paginados; a disponibilidade das obras de uma página é obtida numa única consulta \\ \hline
+RS06 Concorrência de utilizadores & Backend sem estado entre pedidos, além da sessão; conjunto de ligações à base de dados dimensionado para 200 sessões; ficheiros estáticos servidos pelo nginx \\ \hline
+RS07 Escalabilidade do acervo & Os índices e a paginação do RS05 mantêm o tempo das pesquisas independente do tamanho do acervo; verificação com dados de teste de 50 000 obras \\ \hline
+RS08 Cópias de segurança & Cópia diária da base de dados com \texttt{pg\_dump}, guardada fora do contentor durante 30 dias \\ \hline
+RS09 Integridade dos dados & Transações (\texttt{@Transactional}), bloqueio otimista (\texttt{@Version}) e índices únicos parciais \\ \hline
+RS10 Proteção das palavras-passe & Palavras-passe guardadas com BCrypt (Spring Security), com \textit{salt} próprio \\ \hline
+RS11 Comunicação segura & HTTPS com TLS no nginx; o \textit{cookie} de sessão só circula em HTTPS \\ \hline
+RS12 Proteção de dados pessoais & Autorização por perfil em cada operação da API (Spring Security); os DTOs do catálogo público não contêm dados pessoais \\ \hline
+RS13 Registo por código de autorização & Código gerado aleatoriamente com um gerador criptográfico, guardado com estado e data de validade; índice único sobre o código \\ \hline
+RS14 Compatibilidade com navegadores & Frontend em React, compilado para as versões atuais dos navegadores indicados \\ \hline
+\end{tabularx}
+\caption{Concretização dos requisitos suplementares}
+\label{tab:verificacao-detalhada}
+\end{table}

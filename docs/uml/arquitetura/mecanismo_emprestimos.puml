@@ -1,0 +1,103 @@
+@startuml mecanismo_emprestimos
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+
+package "Apresentação" {
+  class VistaEmprestimo <<boundary>>
+  class VistaDevolucao <<boundary>>
+  class ControladorEmprestimo <<control>> {
+    +validarRequisitante(idRequisitante) : DTORequisitante
+    +registarEmprestimo(idRequisitante, idExemplar) : DTOConfirmacaoEmprestimo
+  }
+  class ControladorDevolucao <<control>> {
+    +registarDevolucao(idExemplar, danificado) : DTOConfirmacaoDevolucao
+  }
+}
+
+package "Domínio" {
+  package "Serviços" {
+    class ServicoEmprestimo <<control>> {
+      +validarRequisitante(idRequisitante) : DTORequisitante
+      +registarEmprestimo(idRequisitante, idExemplar) : DTOConfirmacaoEmprestimo
+      -calcularDataLimite(requisitante) : Date
+    }
+    class ServicoDevolucao <<control>> {
+      +registarDevolucao(idExemplar, danificado) : DTOConfirmacaoDevolucao
+    }
+    class ServicoAtribuicaoReserva <<control>> {
+      +atribuirExemplar(exemplar) : ResultadoAtribuicao
+    }
+  }
+  package "Interfaces de Repositório" {
+    interface IRepositorioEmprestimo {
+      +obterEmprestimoAtivo(idExemplar) : Emprestimo
+      +contarEmprestimosAtivos(idRequisitante) : int
+      +guardar(emprestimo)
+    }
+    interface IRepositorioRequisitante {
+      +obterPorId(idRequisitante) : Requisitante
+    }
+    interface IRepositorioExemplar {
+      +obterPorId(idExemplar) : Exemplar
+      +guardar(exemplar)
+    }
+    interface IRepositorioReserva {
+      +obterReservaAguardando(idExemplar) : Reserva
+      +guardar(reserva)
+    }
+  }
+  package "Entidades" {
+    class Emprestimo <<entity>> {
+      -dataEmprestimo : Date
+      -dataLimiteDevolucao : Date
+      -dataDevolucaoEfetiva : Date
+      -estado : EstadoEmprestimo
+      +concluir(dataHora)
+      +registarAtraso()
+    }
+    class Exemplar <<entity>> {
+      -estado : EstadoOperacional
+      +alterarEstado(novoEstado)
+    }
+    class Requisitante <<entity>> {
+      -estadoConta : EstadoConta
+    }
+  }
+  package "DTO" {
+    class DTORequisitante <<DTO>>
+    class DTOConfirmacaoEmprestimo <<DTO>>
+    class DTOConfirmacaoDevolucao <<DTO>>
+  }
+}
+
+package "Acesso a Dados" {
+  class RepositorioEmprestimoDAO
+}
+
+VistaEmprestimo -down-> ControladorEmprestimo
+VistaDevolucao -down-> ControladorDevolucao
+ControladorEmprestimo -down-> ServicoEmprestimo
+ControladorDevolucao -down-> ServicoDevolucao
+ServicoEmprestimo -down-> IRepositorioRequisitante
+ServicoEmprestimo -down-> IRepositorioExemplar
+ServicoEmprestimo -down-> IRepositorioReserva
+ServicoEmprestimo -down-> IRepositorioEmprestimo
+ServicoDevolucao -down-> IRepositorioEmprestimo
+ServicoDevolucao -down-> IRepositorioExemplar
+ServicoDevolucao -right-> ServicoAtribuicaoReserva : <<include UC06>>
+IRepositorioRequisitante -[hidden]down- Emprestimo
+Emprestimo "0..*" -right-> "1" Exemplar
+Emprestimo "0..*" -right-> "1" Requisitante
+Emprestimo -[hidden]down- DTORequisitante
+ServicoEmprestimo ..> DTOConfirmacaoEmprestimo : <<cria>>
+ServicoDevolucao ..> DTOConfirmacaoDevolucao : <<cria>>
+DTORequisitante -[hidden]down- RepositorioEmprestimoDAO
+RepositorioEmprestimoDAO .up.|> IRepositorioEmprestimo
+
+note right of ServicoAtribuicaoReserva : pertence ao mecanismo de Reservas
+note right of RepositorioEmprestimoDAO : as restantes interfaces são implementadas\npelos DAO dos respetivos subsistemas
+@enduml

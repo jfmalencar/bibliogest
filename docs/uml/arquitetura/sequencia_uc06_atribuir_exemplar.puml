@@ -1,0 +1,29 @@
+@startuml sequencia_uc06_atribuir_exemplar
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+hide footbox
+
+participant "Serviço que o invoca" as Orig
+control "ServicoAtribuicaoReserva" as SAtr
+participant "IRepositorioReserva" as RRes <<interface>>
+participant "IRepositorioExemplar" as RExe <<interface>>
+
+Orig -> SAtr : atribuirExemplar(exemplar)
+activate SAtr
+SAtr -> RRes : obterReservaPendenteMaisAntiga(idObra)
+RRes --> SAtr : reserva (ou nenhuma)
+alt 2a: não existe reserva elegível
+    SAtr -> SAtr : exemplar.estado = DISPONIVEL
+    SAtr -> RExe : guardar(exemplar)
+    SAtr --> Orig : resultado(DISPONIVEL)
+else existe reserva elegível
+    SAtr -> SAtr : reserva.atribuir(exemplar)\nreserva.estado = AGUARDANDO_LEVANTAMENTO\nreserva.dataLimiteLevantamento definida
+    SAtr -> SAtr : exemplar.estado = RESERVADO
+    SAtr -> RRes : guardar(reserva)
+    SAtr -> RExe : guardar(exemplar)
+    SAtr --> Orig : resultado(RESERVADO, reserva)
+end
+deactivate SAtr
+note over Orig, SAtr : executado dentro da operação do serviço que o invoca\n(UC02 Devolver Exemplar, UC07 Cancelar Reserva\nou UC09 Gerir Estado dos Exemplares)
+@enduml

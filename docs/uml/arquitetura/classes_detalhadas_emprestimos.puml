@@ -1,0 +1,118 @@
+@startuml classes_detalhadas_emprestimos
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+set separator none
+
+package "frontend (TypeScript + React)" {
+  class PaginaEmprestimo <<componente React>>
+  class PaginaDevolucao <<componente React>>
+  class ClienteApiEmprestimos <<módulo TS>> {
+    +obterElegibilidade(idRequisitante) : Promise<DTORequisitante>
+    +registarEmprestimo(pedido : PedidoEmprestimo) : Promise<DTOConfirmacaoEmprestimo>
+    +registarDevolucao(pedido : PedidoDevolucao) : Promise<DTOConfirmacaoDevolucao>
+  }
+}
+
+package "pt.isel.bibliogest.emprestimos.api" {
+  class ControladorEmprestimo <<@RestController>> {
+    +elegibilidade(idRequisitante : Long) : DTORequisitante
+    +registarEmprestimo(pedido : PedidoEmprestimo) : ResponseEntity<DTOConfirmacaoEmprestimo>
+  }
+  class ControladorDevolucao <<@RestController>> {
+    +registarDevolucao(pedido : PedidoDevolucao) : DTOConfirmacaoDevolucao
+  }
+  class TratadorExcecoes <<@RestControllerAdvice>> {
+    +tratarRegraNegocio(e : RegraNegocioException) : ResponseEntity<DTOErro>
+    +tratarConflito(e : OptimisticLockingFailureException) : ResponseEntity<DTOErro>
+  }
+}
+
+package "pt.isel.bibliogest.emprestimos.dominio" {
+  class ServicoEmprestimo <<@Service>> {
+    -prazoEmprestimoDias : Int
+    -limiteEmprestimos : Int
+    +validarRequisitante(idRequisitante : Long) : DTORequisitante
+    +registarEmprestimo(idRequisitante : Long, idExemplar : Long) : DTOConfirmacaoEmprestimo <<@Transactional>>
+    -calcularDataLimite(data : LocalDate) : LocalDate
+  }
+  class ServicoDevolucao <<@Service>> {
+    +registarDevolucao(idExemplar : Long, danificado : Boolean) : DTOConfirmacaoDevolucao <<@Transactional>>
+  }
+  class Emprestimo <<@Entity>> {
+    -id : Long
+    -exemplar : Exemplar
+    -requisitante : Requisitante
+    -dataEmprestimo : LocalDate
+    -dataLimiteDevolucao : LocalDate
+    -dataDevolucaoEfetiva : LocalDateTime?
+    -estado : EstadoEmprestimo
+    +concluir(dataHora : LocalDateTime)
+    +registarAtraso()
+  }
+  enum EstadoEmprestimo {
+    ATIVO
+    EM_ATRASO
+    CONCLUIDO
+  }
+  interface IRepositorioEmprestimo {
+    +obterEmprestimoAtivo(idExemplar : Long) : Emprestimo?
+    +contarEmprestimosAtivos(idRequisitante : Long) : Int
+    +guardar(emprestimo : Emprestimo) : Emprestimo
+  }
+  class DTOConfirmacaoEmprestimo <<data class>> {
+    +idEmprestimo : Long
+    +dataLimiteDevolucao : LocalDate
+  }
+  class DTOConfirmacaoDevolucao <<data class>> {
+    +atraso : Boolean
+    +destinoExemplar : EstadoOperacional
+  }
+  abstract class RegraNegocioException {
+    +codigo : String
+  }
+  class ContaInativaException
+  class ExemplarIndisponivelException
+  class LimiteEmprestimosException
+}
+
+package "pt.isel.bibliogest.emprestimos.dados" {
+  class RepositorioEmprestimoDAO <<@Repository>>
+  interface EmprestimoJpa <<Spring Data JPA>> {
+    +findByExemplarIdAndEstadoIn(idExemplar, estados) : Emprestimo?
+    +countByRequisitanteIdAndEstadoIn(idRequisitante, estados) : Int
+  }
+}
+
+package "pt.isel.bibliogest.catalogo.dominio" {
+  class Exemplar <<@Entity>> {
+    -id : Long
+    -estado : EstadoOperacional
+    -versao : Long <<@Version>>
+    +alterarEstado(novo : EstadoOperacional)
+  }
+}
+
+PaginaEmprestimo --> ClienteApiEmprestimos
+PaginaDevolucao --> ClienteApiEmprestimos
+ClienteApiEmprestimos ..> ControladorEmprestimo : HTTPS / JSON
+ClienteApiEmprestimos ..> ControladorDevolucao : HTTPS / JSON
+ControladorEmprestimo --> ServicoEmprestimo
+ControladorDevolucao --> ServicoDevolucao
+ServicoEmprestimo --> IRepositorioEmprestimo
+ServicoDevolucao --> IRepositorioEmprestimo
+ServicoEmprestimo ..> DTOConfirmacaoEmprestimo : <<cria>>
+ServicoDevolucao ..> DTOConfirmacaoDevolucao : <<cria>>
+Emprestimo "0..*" --> "1" Exemplar : @ManyToOne
+Emprestimo --> EstadoEmprestimo
+RegraNegocioException <|-- ContaInativaException
+RegraNegocioException <|-- ExemplarIndisponivelException
+RegraNegocioException <|-- LimiteEmprestimosException
+ServicoEmprestimo ..> RegraNegocioException : <<lança>>
+TratadorExcecoes ..> RegraNegocioException : <<trata>>
+RepositorioEmprestimoDAO .up.|> IRepositorioEmprestimo
+RepositorioEmprestimoDAO --> EmprestimoJpa
+@enduml

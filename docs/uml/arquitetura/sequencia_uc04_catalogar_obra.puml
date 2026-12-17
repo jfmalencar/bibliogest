@@ -1,0 +1,58 @@
+@startuml sequencia_uc04_catalogar_obra
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+hide footbox
+
+actor "Bibliotecário" as Bib
+boundary "VistaCatalogacao" as Vista
+control "ControladorCatalogacao" as Ctrl
+control "ServicoCatalogacao" as Serv
+participant "IRepositorioObra" as RObr <<interface>>
+participant "IRepositorioExemplar" as RExe <<interface>>
+
+== Verificação do código ==
+Bib -> Vista : escolher tipo (Livro/Revista)\ne introduzir ISBN/ISSN
+activate Vista
+Vista -> Ctrl : verificarCodigo(tipo, codigo)
+activate Ctrl
+Ctrl -> Serv : verificarCodigo(tipo, codigo)
+activate Serv
+Serv -> RObr : procurarPorCodigo(tipo, codigo)
+RObr --> Serv : obras registadas (ou nenhuma)
+Serv --> Ctrl : DTOVerificacaoCodigo
+deactivate Serv
+Ctrl --> Vista : DTOVerificacaoCodigo
+deactivate Ctrl
+alt 4a/4b: obra (ou número da revista) já registada
+    Vista --> Bib : apresentar obra registada
+    Bib -> Vista : indicar novos exemplares e localização
+    Vista -> Ctrl : adicionarExemplares(idObra, exemplares)
+    activate Ctrl
+    Ctrl -> Serv : adicionarExemplares(idObra, exemplares)
+    activate Serv
+    Serv -> Serv : criar Exemplar (DISPONIVEL)\npara cada novo exemplar
+    Serv -> RExe : guardar(exemplares)
+    Serv --> Ctrl : DTOObra
+    deactivate Serv
+    Ctrl --> Vista : DTOObra
+    deactivate Ctrl
+else obra nova
+    Vista --> Bib : apresentar formulário de catalogação
+    Bib -> Vista : preencher dados da obra,\nexemplares e localização
+    Vista -> Ctrl : catalogarObra(DTONovaObra)
+    activate Ctrl
+    Ctrl -> Serv : catalogarObra(DTONovaObra)
+    activate Serv
+    Serv -> Serv : criar Livro ou Revista\ncriar Exemplar (DISPONIVEL)\npara cada exemplar
+    Serv -> RObr : guardar(obra)
+    Serv -> RExe : guardar(exemplares)
+    note right of Serv : operação única
+    Serv --> Ctrl : DTOObra
+    deactivate Serv
+    Ctrl --> Vista : DTOObra
+    deactivate Ctrl
+end
+Vista --> Bib : apresentar confirmação
+deactivate Vista
+@enduml

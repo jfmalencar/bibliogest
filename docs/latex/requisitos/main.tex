@@ -1,0 +1,93 @@
+% Classe do documento e parâmetros gerais.
+\documentclass[a4paper,openany,twoside,11pt]{report}
+
+% Packages utilizadas e respetivos parâmetros.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}  % hifenização de palavras acentuadas
+\usepackage{lmodern}
+\usepackage[portuguese]{babel}
+
+% Definições das dimensões das páginas (as mesmas medidas de antes:
+% margem esquerda = 1in + 0.25cm, topo = 1in + 0.35cm, sem cabeçalho;
+% 'asymmetric' mantém a mesma margem esquerda nas páginas pares e ímpares)
+\usepackage[a4paper,asymmetric,textwidth=15.5cm,textheight=24cm,
+            left=2.794cm,top=2.894cm,headheight=0pt,headsep=0pt]{geometry}
+
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\setlength{\emergencystretch}{3em}  % evita linhas a sair da margem
+
+% Página inicial (capa)
+\title{
+   \vspace{-50mm}
+   \begin{center}
+      \resizebox{140mm}{!}{\includegraphics{./figures/logoISEL.png}}\\
+        \vspace{-10mm}
+        Mestrado em Engenharia Informática \\
+        e de Computadores \\
+   \end{center}
+   \vspace{40mm}
+
+   \textbf{BiblioGest - Requisitos} \\ [5mm]
+   Sistema de Gestão de Biblioteca
+}
+
+\author{
+    \begin{tabular}{ll}
+         & Jessé Alencar, A51745\\ [60mm]
+    \end{tabular}
+}
+
+\date{
+\begin{center}
+Engenharia de Software - 2026/27 - SI\\[5mm]
+  Docente: Luís Morgado \\
+\end{center}
+\vspace{30mm}
+\today
+}
+
+\begin{document}
+\pagenumbering{roman}
+\thispagestyle{empty}
+\maketitle
+
+% Índice geral
+\tableofcontents
+
+% Índice de figuras
+\clearpage
+\listoffigures
+
+% Índice de tabelas
+\clearpage
+\listoftables
+
+% =========================
+% Capítulos
+% =========================
+
+% 1 — Introdução
+\include{chapters/01_introducao}
+
+% 2 — Modelo dos Casos de Utilização
+\include{chapters/02_modelo_casos_utilizacao}
+
+% 3 — Especificação Suplementar
+\include{chapters/03_especificacao_suplementar}
+
+% 4 — Glossário
+\include{chapters/04_glossario}
+
+% 5 — Modelo de Domínio
+\include{chapters/05_modelo_dominio}
+
+\end{document}

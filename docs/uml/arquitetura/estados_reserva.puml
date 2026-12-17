@@ -1,0 +1,20 @@
+@startuml estados_reserva
+skinparam shadowing false
+hide empty description
+
+state "Pendente" as PEN
+state "Aguardando Levantamento" as AGU
+state "Concluída" as CON
+state "Cancelada" as CAN
+state "Expirada" as EXP
+
+[*] --> PEN : reservarObra /\nposição no fim da fila
+PEN --> AGU : atribuirExemplar /\ndefinir data limite de levantamento
+PEN --> CAN : cancelar
+AGU --> CON : registarEmprestimo\n[requisitante é o titular]
+AGU --> CAN : cancelar /\nlibertar exemplar (UC06)
+AGU --> EXP : when(data atual > dataLimiteLevantamento)\n/ libertar exemplar (UC06)
+CON --> [*]
+CAN --> [*]
+EXP --> [*]
+@enduml

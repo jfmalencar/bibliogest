@@ -1,0 +1,76 @@
+%
+% Capítulo 3 — Caracterização das Partes Interessadas e dos Utilizadores
+%
+\chapter{Caracterização das Partes Interessadas e dos Utilizadores} \label{cap:interested_parties_description}
+Os intervenientes no projeto incluem utilizadores que interagem diretamente com o sistema e outras partes interessadas que acompanham os seus resultados ou são afetadas pelo seu funcionamento. Neste contexto, destacam-se os utilizadores não registados, que pesquisam o catálogo público sem iniciar sessão, os requisitantes, que consultam e utilizam os serviços da biblioteca, os bibliotecários, responsáveis pela gestão operacional do acervo, e os gestores, que acompanham o desempenho do serviço e as decisões de gestão.
+
+\section{Utilizadores Não Registados (Público)}
+Os utilizadores não registados são pessoas sem conta na plataforma que pretendem saber que obras a biblioteca possui antes de se deslocarem às suas instalações ou de pedirem uma conta de leitor. Incluem futuros leitores, visitantes e outros membros da comunidade que ainda não são requisitantes. Este grupo apenas pesquisa e consulta o catálogo: não realiza empréstimos nem reservas.
+
+\subsection{Ambiente de Utilização}
+Este grupo acede ao catálogo público através de um navegador \textit{Web}, em computadores pessoais ou telemóveis, sem iniciar sessão. Nas instalações da biblioteca, pode também utilizar os terminais de consulta, quando existentes.
+
+\subsection{Problemas Específicos}
+\begin{itemize}
+    \item Impossibilidade de saber se a biblioteca possui uma obra sem se deslocar às instalações ou contactar os bibliotecários;
+    \item Dificuldade em pesquisar o acervo por título, autor ou tema antes de decidir pedir uma conta de leitor.
+\end{itemize}
+
+\subsection{Antecedentes e Justificação das Necessidades}
+A consulta do catálogo é muitas vezes o primeiro contacto de uma pessoa com a biblioteca. Exigir uma conta para essa consulta afasta quem ainda não é leitor e aumenta os pedidos de informação ao balcão. Estas situações justificam um catálogo público, de acesso livre, limitado à pesquisa e à consulta das obras.
+
+
+\section{Requisitantes (Utilizadores Primários)}
+Os requisitantes incluem alunos, docentes e outros leitores que necessitam de consultar o catálogo, verificar a disponibilidade de exemplares e acompanhar os seus empréstimos e reservas. Espera-se que o sistema lhes permita aceder à informação de forma simples, tanto remotamente como nas instalações da biblioteca.
+
+\subsection{Ambiente de Utilização}
+Este grupo interage com a plataforma através de dois canais principais:
+\begin{itemize}
+    \item \textbf{Ambiente remoto}: Acesso a partir de computadores pessoais, tablets ou telemóveis (via navegador \textit{Web}) em ambiente doméstico ou em mobilidade, permitindo consultar o catálogo, verificar prazos de empréstimo e solicitar reservas durante pausas ou na preparação de trabalhos académicos.
+    
+    \item \textbf{Ambiente presencial}: Utilização de terminais disponibilizados nas instalações da biblioteca para consultar o catálogo, quando existentes, e interação com os bibliotecários para o levantamento e a devolução física dos exemplares.
+\end{itemize}
+
+\subsection{Problemas Específicos}
+\begin{itemize}
+    \item Impossibilidade de consultar à distância a disponibilidade atual dos exemplares e a sua localização no acervo;
+    \item Inexistência de uma forma de reservar uma obra emprestada e de acompanhar a posição na fila de espera;
+    \item Impossibilidade de acompanhar os empréstimos ativos e os prazos de devolução sem contactar a biblioteca.
+\end{itemize}
+
+\subsection{Antecedentes e Justificação das Necessidades}
+Quando a informação sobre o acervo não está disponível num catálogo centralizado e acessível, os requisitantes podem ter de contactar a biblioteca ou deslocar-se às suas instalações para confirmar a disponibilidade de uma obra. A ausência de um mecanismo estruturado de reservas também pode dificultar o acompanhamento dos pedidos relativos a exemplares emprestados. Estas situações justificam a disponibilização de um catálogo digital e de mecanismos de gestão de reservas.
+
+
+\section{Bibliotecários (Utilizadores Operacionais)}
+Os bibliotecários são responsáveis pela gestão operacional do acervo e pelo atendimento aos requisitantes. As suas atividades podem incluir a manutenção dos registos bibliográficos, o controlo dos exemplares, o processamento de empréstimos e devoluções e a gestão de reservas. Necessitam de ferramentas que simplifiquem estas tarefas, reduzam a duplicação de registos e facilitem o acesso à informação necessária para o funcionamento diário da biblioteca.
+
+\subsection{Ambiente de Utilização}
+Os bibliotecários utilizam o sistema sobretudo nas instalações da biblioteca, através de computadores disponíveis nos balcões de atendimento ou nos espaços de trabalho técnico. A interface deve facilitar o registo e a consulta de informação, permitindo realizar operações frequentes de forma simples e eficiente.
+
+\subsection{Problemas Específicos}
+\begin{itemize}
+    \item Registo dos empréstimos e devoluções feito à mão ou em ficheiros separados, com informação duplicada;
+    \item Inexistência de um registo único que relacione cada obra com os seus exemplares, a localização e o estado de cada um;
+    \item Reservas mantidas sem uma ordem de atendimento fiável.
+\end{itemize}
+
+\subsection{Antecedentes e Justificação das Necessidades}
+O registo de empréstimos, devoluções e reservas pode representar uma carga administrativa significativa quando depende de procedimentos manuais ou de informação dispersa. A ausência de registos individualizados pode dificultar o acompanhamento da localização e da condição de cada exemplar, incluindo a identificação de exemplares danificados ou indisponíveis. Além disso, a falta de mecanismos para atualizar e processar as reservas após a devolução de um exemplar pode tornar o atendimento menos eficiente. Estas necessidades justificam a centralização dos registos e a automatização das operações recorrentes.
+
+
+\section{Gestores}
+Os gestores acompanham o funcionamento da biblioteca e participam no planeamento dos recursos e na definição das prioridades de aquisição do acervo. Necessitam de informação consolidada sobre a utilização dos exemplares, a procura de obras e a evolução dos empréstimos e das reservas, de modo a apoiar decisões de gestão e de afetação do orçamento.
+
+\subsection{Ambiente de Utilização}
+Este grupo poderá aceder ao sistema através de navegadores \textit{Web}, conforme as condições de utilização definidas pela instituição. A informação deve ser apresentada de forma sintética, através de relatórios e indicadores adequados às decisões de gestão, sem exigir o acompanhamento das operações individuais realizadas no balcão.
+
+\subsection{Problemas Específicos}
+\begin{itemize}
+    \item Falta de indicadores sobre os empréstimos, as reservas e a utilização dos exemplares;
+    \item Impossibilidade de identificar as obras mais e menos procuradas no momento de decidir aquisições;
+    \item Ausência de meios para avaliar a qualidade do serviço prestado.
+\end{itemize}
+
+\subsection{Antecedentes e Justificação das Necessidades}
+A ausência de informação consolidada sobre os empréstimos, as reservas e a disponibilidade dos exemplares pode limitar a capacidade de avaliar as necessidades do acervo e fundamentar decisões de aquisição. Sem indicadores consistentes, torna-se mais difícil identificar obras com procura elevada, exemplares frequentemente requisitados ou reservas pendentes. A disponibilização de relatórios baseados nos dados registados pelo sistema poderá apoiar a definição de prioridades de aquisição e o planeamento dos recursos disponíveis.

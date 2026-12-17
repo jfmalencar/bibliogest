@@ -1,0 +1,27 @@
+%
+% Capítulo 5 — Descrição Geral da Solução
+%
+\chapter{Descrição Geral da Solução} \label{cap:general_description}
+
+\section{Perspetiva Geral do Sistema}
+O \textbf{BiblioGest} é uma aplicação Web, utilizada através de um navegador, que reúne num único sistema o catálogo da biblioteca, os empréstimos, as devoluções, as reservas e os relatórios de gestão. Cada utilizador acede apenas às funcionalidades do seu perfil, e o catálogo público pode ser consultado sem iniciar sessão.
+
+A informação bibliográfica, o estado dos exemplares e as operações realizadas ficam guardados de forma centralizada, pelo que todos os utilizadores consultam os mesmos dados atualizados. O acesso faz-se tanto em computadores de secretária, utilizados pelos bibliotecários nos balcões de atendimento e nos gabinetes técnicos, como em dispositivos móveis, que permitem aos leitores consultar o catálogo e gerir as suas reservas remotamente.
+
+\section{Funcionalidades Gerais}
+\begin{itemize}
+    \item \textbf{Pesquisa no Catálogo (todos os utilizadores)}: Pesquisa de obras por título, autor, ISBN ou palavras-chave, com filtros, e consulta dos dados gerais de cada obra e da disponibilidade dos exemplares. Disponível sem autenticação, incluindo para os utilizadores não registados.
+    \item \textbf{Serviços ao Requisitante}: Consulta dos empréstimos ativos, dos prazos de devolução e do histórico; reserva de obras emprestadas e cancelamento de reservas.
+    \item \textbf{Atendimento ao Balcão (bibliotecário)}: Registo de empréstimos e devoluções. O sistema calcula a data-limite de devolução e atualiza a disponibilidade do exemplar.
+    \item \textbf{Gestão do Acervo (bibliotecário)}: Catalogação das obras (título, autor, ISBN, categoria e editora) e gestão dos exemplares de cada obra (estado de conservação, localização e disponibilidade).
+    \item \textbf{Atribuição de Reservas}: Quando um exemplar reservado é devolvido, o sistema atribui-o ao requisitante seguinte na lista de espera.
+    \item \textbf{Relatórios e Indicadores (gestor)}: Consulta de indicadores sobre a utilização da biblioteca, a frequência dos empréstimos e as reservas pendentes, de apoio ao planeamento e às aquisições.
+    \item \textbf{Contas e Autenticação}: Registo de requisitantes através de um código de autorização fornecido pela biblioteca, início de sessão e controlo das permissões de cada perfil.
+\end{itemize}
+
+\section{Pressupostos e Dependências}
+\begin{itemize}
+    \item \textbf{Conectividade de Rede}: Pressupõe-se que os terminais utilizados no balcão de atendimento dispõem de ligação à rede para comunicar com o servidor e consultar ou atualizar os dados do sistema.
+
+    \item \textbf{Migração e Carregamento do Acervo Existente}: O início da operação do sistema depende da importação dos dados existentes, caso estejam disponíveis num formato compatível, ou do registo inicial das obras bibliográficas e dos respetivos exemplares.
+\end{itemize}

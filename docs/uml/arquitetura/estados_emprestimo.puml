@@ -1,0 +1,19 @@
+@startuml estados_emprestimo
+skinparam shadowing false
+hide empty description
+
+state "Ativo" as AT
+state "Em Atraso" as ATR
+state "Concluído" as CON
+
+[*] --> AT : registarEmprestimo /\ncalcular data limite
+AT --> ATR : when(data atual > dataLimiteDevolucao)
+AT --> CON : registarDevolucao /\nregistar data e hora da devolução
+ATR --> CON : registarDevolucao /\nregistar data e hora e o atraso
+CON --> [*]
+
+note right of ATR
+  evento temporal verificado
+  periodicamente pelo sistema
+end note
+@enduml

@@ -1,0 +1,194 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 40
+
+' ==========================================
+' Entidades do domínio
+' ==========================================
+
+abstract class Utilizador <<Entidade>> {
+    + idUtilizador : Integer
+    + nome : String
+    + nomeUtilizador : String
+    + email : String
+    + palavraPasseHash : String
+}
+
+class Requisitante <<Entidade>> {
+    + numeroLeitor : String
+    + estadoConta : EstadoConta
+}
+
+class Bibliotecario <<Entidade>> {
+    + numeroFuncionario : String
+}
+
+class Gestor <<Entidade>> {
+    + cargo : String
+}
+
+abstract class ObraBibliografica <<Entidade>> {
+    + idObra : Integer
+    + nomeObra : String
+    + autor : String
+    + editora : String
+    + anoPublicacao : Integer
+    + categoria : String
+    + capa : String
+}
+
+class Livro <<Entidade>> {
+    + isbn : String
+    + edicao : String
+}
+
+class Revista <<Entidade>> {
+    + issn : String
+    + volume : Integer
+    + numero : Integer
+}
+
+class Exemplar <<Entidade>> {
+    + idExemplar : Integer
+    + localizacaoEstante : String
+    + estadoOperacional : EstadoOperacional
+    + estadoConservacao : EstadoConservacao
+}
+
+class Emprestimo <<Entidade>> {
+    + idEmprestimo : Integer
+    + dataEmprestimo : Date
+    + dataLimiteDevolucao : Date
+    + dataDevolucaoEfetiva : Date
+    + estadoEmprestimo : EstadoEmprestimo
+}
+
+class Reserva <<Entidade>> {
+    + idReserva : Integer
+    + dataReserva : DateTime
+    + posicaoFila : Integer
+    + estadoReserva : EstadoReserva
+    + dataLimiteLevantamento : DateTime
+}
+
+class CodigoAutorizacao <<Entidade>> {
+    + codigo : String
+    + dataEmissao : DateTime
+    + dataValidade : DateTime
+    + estadoCodigo : EstadoCodigo
+}
+
+' ==========================================
+' Enumerações
+' ==========================================
+
+enum EstadoOperacional {
+    DISPONIVEL
+    EMPRESTADO
+    RESERVADO
+    EM_MANUTENCAO
+    PERDIDO
+}
+
+enum EstadoConservacao {
+    BOM_ESTADO
+    DANIFICADO
+}
+
+enum EstadoEmprestimo {
+    ATIVO
+    CONCLUIDO
+    EM_ATRASO
+}
+
+enum EstadoReserva {
+    PENDENTE
+    AGUARDANDO_LEVANTAMENTO
+    CONCLUIDA
+    CANCELADA
+    EXPIRADA
+}
+
+enum EstadoConta {
+    ATIVA
+    SUSPENSA
+}
+
+enum EstadoCodigo {
+    VALIDO
+    UTILIZADO
+    EXPIRADO
+}
+
+' ==========================================
+' Herança entre utilizadores
+' ==========================================
+
+Utilizador <|-- Requisitante
+Utilizador <|-- Bibliotecario
+Utilizador <|-- Gestor
+
+' ==========================================
+' Herança entre obras bibliográficas
+' ==========================================
+
+ObraBibliografica <|-- Livro
+ObraBibliografica <|-- Revista
+
+' ==========================================
+' Associações do domínio
+' ==========================================
+
+' Uma obra bibliográfica possui zero ou mais exemplares.
+ObraBibliografica "1" -- "0..*" Exemplar : possui
+
+' Um requisitante pode realizar vários empréstimos.
+Requisitante "1" -- "0..*" Emprestimo : realiza
+
+' Cada empréstimo incide sobre um único exemplar.
+Exemplar "1" -- "0..*" Emprestimo : associado a
+
+' Uma obra bibliográfica pode ter várias reservas.
+ObraBibliografica "1" -- "0..*" Reserva : recebe
+
+' Cada reserva pertence a um único requisitante.
+Requisitante "1" -- "0..*" Reserva : submete
+
+' Uma reserva pode ter zero ou um exemplar atribuído.
+' Um exemplar pode estar associado a várias reservas ao longo do tempo.
+Reserva "0..*" -- "0..1" Exemplar : atribuida a
+
+' Um bibliotecário emite códigos de autorização para novos registos.
+Bibliotecario "1" -- "0..*" CodigoAutorizacao : emite
+
+' Cada código dá origem, no máximo, a uma conta de requisitante.
+CodigoAutorizacao "0..1" -- "0..1" Requisitante : autoriza registo de
+
+' ==========================================
+' Restrições do domínio
+' ==========================================
+
+note right of Emprestimo
+    Um exemplar não pode ter
+    mais do que um empréstimo
+    ativo em simultâneo.
+end note
+
+note right of Reserva
+    As reservas elegíveis são
+    processadas por ordem de
+    criação (FIFO).
+
+    Um exemplar não pode estar
+    atribuído a mais do que
+    uma reserva ativa.
+end note
+
+note bottom of Exemplar
+    O estado operacional e o
+    estado de conservação são
+    independentes.
+end note
+
+@enduml

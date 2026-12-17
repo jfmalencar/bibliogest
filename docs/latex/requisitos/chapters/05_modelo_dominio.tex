@@ -1,0 +1,99 @@
+%
+% Capítulo 5 — Modelo de Domínio
+%
+\chapter{Modelo de Domínio} \label{cap:modelo-dominio}
+
+O Modelo de Domínio descreve a estrutura conceptual do sistema
+\textbf{BiblioGest}, identificando as principais entidades do domínio,
+os respetivos atributos, as associações, as multiplicidades e as regras
+de negócio que caracterizam a gestão de uma biblioteca. Este modelo
+representa os conceitos relevantes do domínio do problema,
+independentemente das tecnologias de implementação e dos mecanismos
+de persistência de dados. A Figura~\ref{fig:modelo-dominio} apresenta o diagrama de classes
+correspondente.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/modelo_de_dominio.png}
+    \caption{Modelo de Domínio Conceptual do BiblioGest}
+    \label{fig:modelo-dominio}
+\end{figure}
+
+\section{Entidades do Domínio e Atributos}
+
+As principais entidades identificadas no domínio do BiblioGest são
+as seguintes:
+
+\begin{itemize}
+    \item \textbf{Utilizador (Abstrato):} Entidade conceptual base que representa os utilizadores registados no sistema. Contém os atributos \texttt{idUtilizador}, \texttt{nome}, \texttt{nomeUtilizador}, \texttt{email} e \texttt{palavraPasseHash}. É especializada nas entidades \texttt{Requisitante}, \texttt{Bibliotecário} e \texttt{Gestor}.
+
+    \item \textbf{Requisitante:} Especialização de \texttt{Utilizador} que representa os leitores autorizados a requisitar exemplares e a efetuar reservas. Acrescenta os atributos \texttt{numeroLeitor} e \texttt{estadoConta}, que identifica a situação da conta, nomeadamente \texttt{ATIVA} ou \texttt{SUSPENSA}. O número de empréstimos ativos pode ser obtido a partir dos empréstimos associados ao requisitante.
+
+    \item \textbf{Bibliotecário:} Especialização de \texttt{Utilizador} que representa os responsáveis pelas operações de gestão da biblioteca, incluindo a catalogação, a gestão de exemplares, o processamento de empréstimos e devoluções e a emissão de códigos de autorização. Contém o atributo \texttt{numeroFuncionario}.
+
+    \item \textbf{Gestor:} Especialização de \texttt{Utilizador} que representa os responsáveis pela consulta de informação de gestão e pelo apoio à tomada de decisões. Contém o atributo \texttt{cargo}.
+
+    \item \textbf{Obra Bibliográfica (Abstrato):} Entidade conceptual base que representa qualquer objeto catalogado na biblioteca. Contém a informação bibliográfica e administrativa comum a todas as obras: \texttt{idObra}, \texttt{nomeObra}, \texttt{autor}, \texttt{editora}, \texttt{anoPublicacao}, \texttt{categoria} e \texttt{capa}, que identifica a imagem da capa.
+    
+    \item \textbf{Livro:} Especialização de \texttt{Obra Bibliográfica} que representa uma obra não periódica registada no catálogo da biblioteca. Herda todos os atributos de \texttt{Obra Bibliográfica} e acrescenta as propriedades \texttt{isbn} e \texttt{edicao}.
+
+    \item \textbf{Revista:} Especialização de \texttt{Obra Bibliográfica} que representa uma publicação periódica. Herda todos os atributos da classe genérica e acrescenta as propriedades \texttt{issn}, \texttt{volume} e \texttt{numero}.
+
+    \item \textbf{Exemplar:} Entidade que representa uma unidade física individual de uma obra bibliográfica. Contém os atributos \texttt{idExemplar}, \texttt{localizacaoEstante}, \texttt{estadoOperacional} e \texttt{estadoConservacao}. O estado operacional identifica a situação do exemplar no processo de gestão, enquanto o estado de conservação descreve a sua condição física.
+
+    \item \textbf{Empréstimo:} Entidade transacional que regista a associação entre um requisitante e um exemplar durante determinado período. Contém os atributos \texttt{idEmprestimo}, \texttt{dataEmprestimo}, \texttt{dataLimiteDevolucao}, \texttt{dataDevolucaoEfetiva} e \texttt{estadoEmprestimo}.
+
+    \item \textbf{Reserva:} Entidade que regista o pedido de reserva de uma obra bibliográfica por um requisitante. Contém os atributos \texttt{idReserva}, \texttt{dataReserva}, \texttt{posicaoFila}, \texttt{estadoReserva} e \texttt{dataLimiteLevantamento}. A data limite de levantamento apenas é definida quando um exemplar é atribuído à reserva.
+
+    \item \textbf{Código de Autorização:} Entidade que regista os códigos emitidos pelos bibliotecários para permitir o registo de novas contas de Requisitante. Contém os atributos \texttt{codigo}, \texttt{dataEmissao}, \texttt{dataValidade} e \texttt{estadoCodigo}, que pode ser \texttt{VALIDO}, \texttt{UTILIZADO} ou \texttt{EXPIRADO}.
+\end{itemize}
+
+\section{Associações e Multiplicidades}
+
+As associações entre as entidades representam as relações existentes
+no domínio da biblioteca. As principais associações e respetivas
+multiplicidades são descritas de seguida:
+
+\begin{itemize}
+    \item \textbf{Obra Bibliográfica (1) -- Exemplar (0..*):} Uma obra bibliográfica pode possuir zero ou mais exemplares físicos registados no sistema. Cada exemplar pertence obrigatoriamente a uma única obra bibliográfica.
+
+    \item \textbf{Requisitante (1) -- Empréstimo (0..*):} Um requisitante pode estar associado a vários empréstimos ao longo do tempo. Cada empréstimo corresponde obrigatoriamente a um único requisitante.
+
+    \item \textbf{Exemplar (1) -- Empréstimo (0..*):} Um exemplar pode estar associado a vários empréstimos ao longo do tempo, permitindo manter o respetivo histórico. Cada empréstimo corresponde obrigatoriamente a um único exemplar. Em cada instante, um exemplar pode estar associado a, no máximo, um empréstimo ativo.
+
+    \item \textbf{Obra Bibliográfica (1) -- Reserva (0..*):} Uma obra bibliográfica pode estar associada a várias reservas, formando uma fila de espera. Cada reserva diz respeito obrigatoriamente a uma única obra bibliográfica.
+
+    \item \textbf{Requisitante (1) -- Reserva (0..*):} Um requisitante pode efetuar várias reservas ao longo do tempo. Cada reserva é realizada por um único requisitante.
+
+    \item \textbf{Reserva (0..*) -- Exemplar (0..1):} Uma reserva pode não ter qualquer exemplar atribuído enquanto aguarda na fila de espera, ou pode ter um exemplar associado durante o período de levantamento. Um exemplar pode ser associado a diferentes reservas ao longo do tempo, mas apenas pode estar atribuído a uma reserva ativa de cada vez.
+
+    \item \textbf{Bibliotecário (1) -- Código de Autorização (0..*):} Um bibliotecário pode emitir vários códigos de autorização. Cada código é emitido por um único bibliotecário.
+
+    \item \textbf{Código de Autorização (0..1) -- Requisitante (0..1):} Um código de autorização pode dar origem, no máximo, a uma conta de Requisitante. Cada conta criada por registo está associada ao código utilizado.
+\end{itemize}
+
+\section{Regras de Negócio e Restrições do Domínio}
+
+O funcionamento do sistema está condicionado por um conjunto de
+regras que asseguram a consistência dos dados e a aplicação das
+políticas de gestão da biblioteca:
+
+\begin{enumerate}
+    \item \textbf{Distinção entre Obra Bibliográfica e Exemplar:} Os atributos bibliográficos que identificam uma obra pertencem à entidade \texttt{ObraBibliografica}, enquanto os atributos relativos a cada unidade física, incluindo a localização, o estado operacional e o estado de conservação, pertencem à entidade \texttt{Exemplar}.
+
+    \item \textbf{Unicidade de Empréstimo Ativo:} Um exemplar não pode estar associado a mais do que um empréstimo ativo em simultâneo. Não é permitido registar um novo empréstimo enquanto existir outro empréstimo ativo associado ao mesmo exemplar.
+
+    \item \textbf{Gestão FIFO de Reservas:} A atribuição de exemplares disponíveis deve respeitar a ordem de criação das reservas elegíveis. As reservas canceladas ou expiradas não devem ser consideradas na atribuição.
+
+    \item \textbf{Bloqueio por Suspensão da Conta:} Um requisitante cuja conta se encontre no estado \texttt{SUSPENSA} não pode efetuar novos empréstimos nem criar reservas enquanto a suspensão se mantiver.
+
+    \item \textbf{Atribuição Exclusiva de Exemplares:} Um exemplar não pode estar simultaneamente atribuído a mais do que uma reserva ativa. Quando um exemplar é atribuído a uma reserva, deve deixar de estar disponível para outras operações incompatíveis.
+
+    \item \textbf{Estado do Exemplar:} O estado operacional e o estado de conservação são independentes. Um exemplar danificado pode necessitar de manutenção e, nesse caso, não deve ser disponibilizado para empréstimo até que a situação seja regularizada.
+
+    \item \textbf{Especialização de Obra Bibliográfica:} Todas as obras inseridas no catálogo devem ser concretizadas obrigatoriamente como instâncias de \texttt{Livro} ou \texttt{Revista}.
+
+    \item \textbf{Unicidade das Credenciais:} O nome de utilizador e o email de cada conta são únicos no sistema. Não é permitido registar uma conta com um nome de utilizador ou um email já associados a outra conta.
+
+    \item \textbf{Utilização Única e Validade dos Códigos:} Um código de autorização só pode ser utilizado num registo e apenas enquanto estiver no estado \texttt{VALIDO}. Ao fim de sete dias sem ser utilizado, passa ao estado \texttt{EXPIRADO}.
+\end{enumerate}

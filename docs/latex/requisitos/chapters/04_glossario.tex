@@ -1,0 +1,52 @@
+%
+% Capítulo 4 — Glossário
+%
+\chapter{Glossário} \label{cap:glossario}
+
+O Glossário reúne as definições dos conceitos fundamentais utilizados ao longo da especificação de requisitos do sistema \textbf{BiblioGest}. A sua elaboração tem como objetivo estabelecer um vocabulário comum entre a equipa técnica, os responsáveis pela biblioteca e os utilizadores da plataforma, reduzindo ambiguidades e promovendo uma interpretação consistente dos requisitos funcionais e não funcionais.
+
+\section{Termos do Domínio do Problema (Gestão de Biblioteca)}
+
+\begin{description}
+
+    \item[\textbf{Acervo Bibliográfico:}] Conjunto das obras bibliográficas e dos respetivos exemplares físicos que integram a coleção da biblioteca e se encontram registados no sistema para consulta, empréstimo ou reserva.
+
+    \item[\textbf{Bibliotecário:}] Utilizador responsável pelas atividades operacionais da biblioteca, incluindo o atendimento ao balcão, a catalogação de obras bibliográficas, o registo e a gestão de exemplares físicos, bem como o processamento de empréstimos e devoluções.
+
+    \item[\textbf{Código de Autorização:}] Código emitido por um bibliotecário, no balcão de atendimento, que permite a uma pessoa criar a sua conta de Requisitante. Cada código serve para um único registo e é válido durante sete dias após a emissão.
+
+    \item[\textbf{Devolução:}] Operação através da qual um requisitante entrega um exemplar físico previamente emprestado, sendo o respetivo empréstimo encerrado no sistema. Após a devolução, o exemplar pode ficar disponível para novo empréstimo ou ser atribuído a uma reserva pendente, de acordo com as regras estabelecidas.
+
+    \item[\textbf{Empréstimo:}] Operação através da qual um exemplar físico é disponibilizado a um requisitante durante um período determinado, ficando associado ao respetivo registo de empréstimo e sujeito a um prazo de devolução.
+
+    \item[\textbf{Exemplar (Exemplar Físico):}] Unidade física individual de uma obra bibliográfica pertencente ao acervo da biblioteca. Cada exemplar encontra-se associado a uma obra e possui um identificador único. Possui um estado operacional, que pode ser \texttt{Disponível}, \texttt{Emprestado}, \texttt{Reservado}, \texttt{Em Manutenção} ou \texttt{Perdido}, e um estado de conservação, que permite caracterizar as suas condições físicas, como \texttt{Bom Estado} ou \texttt{Danificado}.
+
+    \item[\textbf{Fila de Espera:}] Lista ordenada de reservas pendentes relativas a uma mesma obra bibliográfica, utilizada para determinar a prioridade de atribuição de exemplares quando estes ficam disponíveis. A ordenação deve respeitar as regras de prioridade definidas pela biblioteca.
+
+    \item[\textbf{Gestor:}] Utilizador responsável pelo acompanhamento da atividade da biblioteca através da consulta de relatórios e indicadores de utilização, apoiando a tomada de decisões relacionadas com a gestão do acervo e o planeamento de aquisições.
+
+    \item[\textbf{Requisitante:}] Utilizador registado e autorizado a recorrer aos serviços da biblioteca, podendo consultar o catálogo, requisitar exemplares físicos e efetuar reservas, de acordo com as permissões e condições aplicáveis ao seu perfil.
+
+    \item[\textbf{Reserva:}] Registo de um pedido efetuado por um requisitante para obter acesso a uma obra bibliográfica cujos exemplares disponíveis não permitem satisfazer imediatamente o pedido. A reserva estabelece uma prioridade de atribuição quando um exemplar fica disponível, de acordo com as regras da fila de espera.
+
+    \item[\textbf{Taxa de Rotação:}] Indicador estatístico que relaciona o número de empréstimos realizados com a dimensão do acervo num determinado período. Permite avaliar a frequência de utilização das obras bibliográficas ou de determinadas categorias e apoiar decisões relacionadas com a gestão e aquisição de exemplares.
+
+    \item[\textbf{Obra Bibliográfica:}] Entidade conceptual que representa uma obra literária, científica ou de outra natureza, reunindo os respetivos metadados bibliográficos, como título, autor, ISBN, editora, ano de publicação e categoria. Uma obra bibliográfica pode estar associada a vários exemplares físicos existentes no acervo.
+
+\end{description}
+
+\section{Siglas e Conceitos Técnicos}
+
+\begin{description}
+
+    \item[\textbf{ISBN (International Standard Book Number):}] Sistema internacional de identificação numérica utilizado para identificar edições específicas de publicações monográficas. Cada edição ou formato comercial de uma publicação pode possuir um ISBN distinto.
+
+    \item[\textbf{ISSN (International Standard Serial Number):}] Código internacional que identifica uma publicação periódica, como uma revista. Mantém-se igual em todos os números da mesma publicação, que se distinguem pelo volume e pelo número.
+
+    \item[\textbf{RGPD (Regulamento Geral sobre a Proteção de Dados):}] Regulamento da União Europeia que estabelece as regras relativas à proteção das pessoas singulares no que diz respeito ao tratamento de dados pessoais e à livre circulação desses dados. O desenvolvimento e a utilização do \textbf{BiblioGest} devem considerar os princípios e as obrigações aplicáveis ao tratamento de dados pessoais dos utilizadores, incluindo dados de identificação, contactos e histórico de empréstimos.
+
+    \item[\textbf{RTO (Recovery Time Objective):}] Objetivo de tempo de recuperação que define o período máximo considerado aceitável para repor a operacionalidade de um sistema após uma interrupção ou falha. No contexto do \textbf{BiblioGest}, estabelece o tempo máximo previsto para a recuperação do serviço e dos seus componentes essenciais.
+
+    \item[\textbf{RPO (Recovery Point Objective):}] Objetivo de ponto de recuperação que define a quantidade máxima de dados, expressa em tempo, que pode ser perdida após uma falha. No contexto do \textbf{BiblioGest}, estabelece o intervalo máximo de dados que poderá ter de ser reconstituído desde a última cópia de segurança válida.
+
+\end{description}

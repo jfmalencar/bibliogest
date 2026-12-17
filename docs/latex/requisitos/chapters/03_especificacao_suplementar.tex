@@ -1,0 +1,94 @@
+%
+% Capítulo 3 — Especificação Suplementar
+%
+\chapter{Especificação Suplementar} \label{cap:especificacao-suplementar}
+
+A Especificação Suplementar documenta os requisitos não funcionais do sistema \textbf{BiblioGest}, estabelecendo os atributos de qualidade, as restrições operacionais e as exigências técnicas que complementam o Modelo de Casos de Utilização. Estes requisitos constituem uma referência para a conceção da arquitetura da solução e servem de suporte à definição dos procedimentos de teste e à verificação do cumprimento dos requisitos do sistema.
+
+\section{Usabilidade (Usability)}
+
+Os requisitos de usabilidade visam garantir que a interface do \textbf{BiblioGest} é intuitiva, acessível e eficiente para os diferentes perfis de utilizadores, tendo em consideração as tarefas que cada um desempenha.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{4.5cm}|c|p{5.5cm}|}
+\hline
+\textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+\textbf{RS01} & \textbf{Interface Responsiva e Multidispositivo:} A interface da aplicação Web deve adaptar-se a diferentes dimensões e resoluções de ecrã, permitindo a utilização em computadores de secretária, tablets e smartphones. & Obrigatório & A interface deve manter a legibilidade e a funcionalidade das operações previstas para cada perfil de utilizador em resoluções de ecrã entre 360 px e 1920 px de largura. \\ \hline
+\textbf{RS02} & \textbf{Suporte Multilingue:} O sistema deve disponibilizar, numa primeira versão, os idiomas Português e Inglês, permitindo ao utilizador alterar o idioma da interface durante a sessão. & Obrigatório & Os elementos da interface, formulários, mensagens de erro e restantes conteúdos textuais disponibilizados pelo sistema devem apresentar-se no idioma selecionado, sem necessidade de reiniciar a sessão. \\ \hline
+\textbf{RS03} & \textbf{Eficiência no Atendimento ao Balcão:} As interfaces de registo de empréstimos e devoluções devem permitir concluir cada operação com o menor número possível de passos. & Obrigatório & O registo de um empréstimo ou de uma devolução deve poder ser concluído apenas com o teclado, sem necessidade de utilizar o rato, a partir da introdução dos identificadores do exemplar e do requisitante. O sistema deve validar os dados antes de confirmar a operação. \\ \hline
+\textbf{RS04} & \textbf{Facilidade de Aprendizagem:} A interface de pesquisa e consulta do catálogo público deve permitir a utilização por leitores sem formação prévia na plataforma. & Obrigatório & Num teste de usabilidade, um utilizador não registado deve conseguir localizar uma obra bibliográfica através de uma pesquisa por título, autor ou ISBN em menos de 30 segundos, sem assistência externa. \\ \hline
+\end{tabular}
+\caption{Requisitos Suplementares de Usabilidade}
+\end{table}
+
+
+\section{Desempenho (Performance)}
+
+Os requisitos de desempenho estabelecem os limites de tempo de resposta, a capacidade de processamento de pedidos concorrentes e a escalabilidade do sistema perante o crescimento do acervo bibliográfico.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{4.5cm}|c|p{5.5cm}|}
+\hline
+\textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+\textbf{RS05} & \textbf{Tempo de Resposta nas Pesquisas:} As operações de pesquisa no catálogo bibliográfico e de consulta da disponibilidade dos exemplares devem apresentar resultados rapidamente, mesmo nos períodos de maior afluência. & Obrigatório & Pelo menos 95\% das pesquisas no catálogo e das consultas de disponibilidade devem apresentar resultados em menos de 2 segundos, num teste com 200 utilizadores em simultâneo. \\ \hline
+\textbf{RS06} & \textbf{Concorrência de Utilizadores:} O sistema deve suportar a utilização simultânea nos balcões da biblioteca e através do acesso remoto, permitindo a realização concorrente das operações disponibilizadas. & Obrigatório & O sistema deve suportar, pelo menos, 200 sessões de utilizador simultâneas, mantendo a disponibilidade das funcionalidades e cumprindo os critérios de tempo de resposta estabelecidos. \\ \hline
+\textbf{RS07} & \textbf{Escalabilidade do Acervo:} O sistema deve suportar, pelo menos, 50 000 títulos bibliográficos e os respetivos exemplares físicos, sem degradação do desempenho. & Obrigatório & Com 50 000 obras bibliográficas registadas e 200 utilizadores em simultâneo, as pesquisas no catálogo devem continuar a cumprir o critério do RS05. \\ \hline
+\end{tabular}
+\caption{Requisitos Suplementares de Desempenho}
+\end{table}
+
+
+\section{Fiabilidade e Recuperação (Reliability)}
+
+Os requisitos de fiabilidade e recuperação estabelecem as condições necessárias para preservar a integridade dos dados, reduzir o impacto de falhas e permitir a reposição do sistema em caso de incidente.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{4.5cm}|c|p{5.5cm}|}
+\hline
+\textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+\textbf{RS08} & \textbf{Cópias de Segurança Automáticas:} O sistema deve executar cópias de segurança periódicas da base de dados e dos restantes dados necessários à recuperação da informação do acervo e dos utilizadores. & Obrigatório & Devem ser realizadas cópias de segurança automáticas, pelo menos uma vez por dia, com um período de retenção mínimo de 30 dias. O tempo de recuperação do sistema (RTO) não deve exceder 2 horas e o objetivo de ponto de recuperação (RPO) deve ser, no máximo, de 24 horas. A recuperação deve ser testada periodicamente. \\ \hline
+\textbf{RS09} & \textbf{Integridade dos Dados:} As operações que alteram o estado dos exemplares, dos empréstimos e das reservas devem preservar a consistência dos dados, mesmo quando executadas em simultâneo por diferentes utilizadores. & Obrigatório & Quando chegam em simultâneo dois pedidos de empréstimo ou de atribuição a reserva do mesmo exemplar, apenas um é registado e o outro é recusado com uma mensagem ao utilizador. Um exemplar nunca fica associado a mais do que um empréstimo ativo ou a mais do que uma reserva ativa. \\ \hline
+\end{tabular}
+\caption{Requisitos Suplementares de Fiabilidade e Recuperação}
+\end{table}
+
+
+\section{Segurança e Privacidade (Security)}
+
+Os requisitos de segurança e privacidade estabelecem as medidas de proteção dos dados, os mecanismos de autenticação e controlo de acessos e as condições de tratamento de dados pessoais, tendo em consideração o Regulamento Geral sobre a Proteção de Dados (RGPD).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{4.5cm}|c|p{5.5cm}|}
+\hline
+\textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+\textbf{RS10} & \textbf{Proteção das Palavras-passe:} As palavras-passe dos utilizadores devem ser guardadas de forma protegida e nunca em texto legível. & Obrigatório & Não deve ser possível obter a palavra-passe a partir do valor guardado. Duas contas com a mesma palavra-passe devem ficar com valores guardados diferentes. \\ \hline
+\textbf{RS11} & \textbf{Comunicação Segura (HTTPS):} As comunicações entre o cliente Web e o servidor da aplicação devem ser protegidas através de protocolos de comunicação encriptada. & Obrigatório & Todos os pontos de acesso à plataforma devem utilizar HTTPS, recorrendo a TLS 1.3 ou, quando necessário por motivos de compatibilidade, a TLS 1.2 ou superior, com configurações consideradas seguras. \\ \hline
+\textbf{RS12} & \textbf{Proteção de Dados Pessoais e Conformidade com o RGPD:} O sistema deve assegurar a proteção dos dados pessoais dos utilizadores, incluindo os dados de identificação, contactos e histórico de empréstimos, limitando o respetivo tratamento às finalidades definidas. & Obrigatório & O acesso aos dados pessoais deve ser limitado aos utilizadores com permissões adequadas. Devem existir regras definidas para a conservação, eliminação ou anonimização dos dados, em função das finalidades do tratamento e das obrigações legais aplicáveis. \\ \hline
+\textbf{RS13} & \textbf{Registo Condicionado por Código de Autorização:} A criação de uma conta de Requisitante só deve ser possível com um código de autorização válido, emitido por um bibliotecário. & Obrigatório & O registo é recusado, sem criar qualquer conta, quando o código não existe, já foi utilizado ou ultrapassou a validade de sete dias. Cada código permite criar uma única conta. \\ \hline
+\end{tabular}
+\caption{Requisitos Suplementares de Segurança e Privacidade}
+\end{table}
+
+
+\section{Compatibilidade e Restrições Técnicas (Compatibility \& Constraints)}
+
+As restrições técnicas estabelecem as condições de compatibilidade da aplicação Web com os navegadores utilizados.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{4.5cm}|c|p{5.5cm}|}
+\hline
+\textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+\textbf{RS14} & \textbf{Compatibilidade com Navegadores Web:} A aplicação Web deve funcionar nos principais navegadores utilizados pelos utilizadores, assegurando a apresentação e o funcionamento das funcionalidades disponibilizadas. & Obrigatório & A aplicação deve ser compatível com as versões atuais e imediatamente anteriores dos navegadores Google Chrome, Mozilla Firefox, Apple Safari e Microsoft Edge, de acordo com a matriz de compatibilidade definida para o projeto. \\ \hline
+\end{tabular}
+\caption{Requisitos de Compatibilidade e Restrições Técnicas}
+\end{table}

@@ -1,0 +1,57 @@
+# Material da disciplina e de terceiros (não publicar)
+/contexto/
+/docs/latex/contexto/
+/.claude/
+
+# LaTeX: ficheiros gerados
+*.aux
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+/docs/latex/*/main.pdf
+
+# Diagramas: imagens iguais às de docs/latex/*/figures/diagrams
+/docs/uml/imagens/
+/docs/uml/antigos/imagens/diagrama_casos_utilizacao*.png
+
+# Cópias de PDF já guardados em docs/entregas
+/docs/*.pdf
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+/code/deploy/certs/
+/code/deploy/backups/
+
+# Backend (Gradle, Kotlin)
+.gradle/
+.kotlin/
+build/
+bin/
+*.class
+*.hprof
+
+# Frontend (Node, Vite, Playwright)
+node_modules/
+dist/
+playwright-report/
+test-results/
+test-storageState.json
+*.tsbuildinfo
+
+# Editores e sistema operativo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/

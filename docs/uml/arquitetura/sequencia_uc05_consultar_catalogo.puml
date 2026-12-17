@@ -1,0 +1,58 @@
+@startuml sequencia_uc05_consultar_catalogo
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+hide footbox
+
+actor "Utilizador" as Ut
+boundary "VistaCatalogo" as Vista
+control "ControladorCatalogo" as Ctrl
+control "ServicoConsulta" as Serv
+participant "IRepositorioObra" as RObr <<interface>>
+participant "IRepositorioExemplar" as RExe <<interface>>
+
+== Pesquisa ==
+Ut -> Vista : introduzir critérios e filtros
+activate Vista
+Vista -> Ctrl : pesquisar(criterios)
+activate Ctrl
+Ctrl -> Serv : pesquisar(criterios)
+activate Serv
+Serv -> RObr : procurarObras(criterios)
+RObr --> Serv : obras
+alt 3a: nenhuma obra encontrada
+    Serv --> Ctrl : lista vazia
+    Ctrl --> Vista : lista vazia
+    Vista --> Ut : sugerir alteração dos critérios
+else obras encontradas
+    loop para cada obra
+        Serv -> RExe : existeExemplarDisponivel(idObra)
+        RExe --> Serv : sim/não
+    end
+    Serv -> Serv : converter em DTOObraConsulta\n(dados gerais + existem exemplares livres)
+    Serv --> Ctrl : lista de DTOObraConsulta
+    Ctrl --> Vista : lista de DTOObraConsulta
+    Vista --> Ut : apresentar resultados
+end
+deactivate Serv
+deactivate Ctrl
+deactivate Vista
+
+== Ficha da obra ==
+Ut -> Vista : selecionar obra
+activate Vista
+Vista -> Ctrl : obterFicha(idObra)
+activate Ctrl
+Ctrl -> Serv : obterFicha(idObra)
+activate Serv
+Serv -> RObr : obterPorId(idObra)
+RObr --> Serv : obra
+Serv -> RExe : existeExemplarDisponivel(idObra)
+RExe --> Serv : sim/não
+Serv --> Ctrl : DTOObraConsulta
+deactivate Serv
+Ctrl --> Vista : DTOObraConsulta
+deactivate Ctrl
+Vista --> Ut : apresentar ficha da obra
+deactivate Vista
+@enduml

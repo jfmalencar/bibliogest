@@ -1,0 +1,278 @@
+%
+% Capítulo 2 — Modelo de Interação
+%
+\chapter{Modelo de Interação} \label{cap:interaction-model}
+
+O Modelo de Interação descreve a forma como os componentes internos do sistema colaboram entre si e interagem com os atores para concretizar os casos de utilização definidos nos requisitos.
+
+\section{Descrição Geral}
+
+Na arquitetura em três camadas, a realização de cada caso de utilização envolve a colaboração entre componentes das seguintes camadas:
+
+\begin{itemize}
+    \item \textbf{Camada de Apresentação:} segue o padrão Modelo-Vista-Controlador (MVC). Inclui as Vistas, responsáveis pela apresentação da informação e pela recolha dos dados introduzidos pelo utilizador, e os Controladores, que recebem os pedidos das Vistas e os encaminham para a camada de Domínio.
+
+    \item \textbf{Camada de Domínio:} integra os Serviços, que coordenam os fluxos de trabalho, as Entidades, que representam os conceitos e as regras de negócio, os Objetos de Transferência de Dados (\textit{Data Transfer Objects} -- DTOs), que a camada de Domínio devolve à camada de Apresentação, e as interfaces de Repositório, que definem os contratos de acesso aos dados.
+
+    \item \textbf{Camada de Acesso a Dados:} inclui as implementações das interfaces de Repositório, responsáveis pelo acesso e pela persistência dos dados.
+\end{itemize}
+
+Nos diagramas de sequência, as Vistas são representadas com o estereótipo «boundary», os Controladores e os Serviços com «control» e as interfaces de repositório com «interface». As mensagens correspondem a operações, com os respetivos parâmetros, e as setas a tracejado representam os valores devolvidos. Os cenários alternativos são representados por fragmentos \texttt{alt} e \texttt{opt}, cuja condição de guarda indica a etiqueta do cenário na especificação de requisitos. A inclusão do \texttt{UC06} pelo \texttt{UC02} é representada por um fragmento \texttt{ref}.
+
+\section{Cenários Selecionados}
+
+São realizados os cinco casos de utilização principais e o \texttt{UC06}, incluído pelo \texttt{UC02}, pelo \texttt{UC07} e pelo \texttt{UC09}. A Tabela~\ref{tab:cenarios} identifica os cenários de cada caso de utilização considerados no modelo de interação.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Caso de utilização} & \textbf{Cenário principal} & \textbf{Cenários alternativos} \\ \hline
+UC01 -- Emprestar Exemplar & Registo do empréstimo & 3a conta inativa ou com impedimentos; 5a exemplar indisponível; 5b limite de empréstimos atingido \\ \hline
+UC02 -- Devolver Exemplar & Registo da devolução e atribuição do exemplar (UC06) & 3a devolução fora do prazo; 4a exemplar danificado \\ \hline
+UC06 -- Atribuir Exemplar a Reserva & Atribuição à reserva pendente mais antiga & 2a inexistência de reservas elegíveis \\ \hline
+UC03 -- Reservar Obra Bibliográfica & Registo da reserva na fila de espera & 2a existem exemplares disponíveis; 3a reserva já existente ou conta com impedimentos \\ \hline
+UC04 -- Catalogar Obra Bibliográfica & Registo de uma obra nova e dos exemplares & 4a revista com o mesmo ISSN; 4b livro já existente \\ \hline
+UC05 -- Consultar Catálogo Público & Pesquisa e consulta da ficha da obra & 3a pesquisa sem resultados \\ \hline
+\end{tabularx}
+\caption{Cenários realizados no modelo de interação}
+\label{tab:cenarios}
+\end{table}
+
+\section{Realização dos Casos de Utilização}
+
+Para cada caso de utilização, identificam-se os componentes envolvidos, a sequência de interações do cenário principal e o tratamento dos cenários alternativos.
+
+% -----------------------------------------------------------------------------
+\subsection{Realização do UC01 -- Emprestar Exemplar}
+
+\paragraph{Componentes envolvidos:} \texttt{VistaEmprestimo}, \texttt{ControladorEmprestimo}, \texttt{ServicoEmprestimo}, \texttt{IRepositorioRequisitante}, \texttt{IRepositorioExemplar}, \texttt{IRepositorioReserva}, \texttt{IRepositorioEmprestimo}, \texttt{DTORequisitante}, \texttt{DTOConfirmacaoEmprestimo}, \texttt{Requisitante}, \texttt{Exemplar}, \texttt{Reserva} e \texttt{Emprestimo}.
+
+A Figura~\ref{fig:seq-uc01} apresenta o diagrama de sequência do cenário principal e dos cenários alternativos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/sequencia_uc01_emprestar_exemplar.png}
+    \caption{Diagrama de sequência do UC01 -- Emprestar Exemplar}
+    \label{fig:seq-uc01}
+\end{figure}
+
+\paragraph{Sequência de interação:}
+\begin{enumerate}
+    \item O Bibliotecário introduz a identificação do Requisitante na \texttt{VistaEmprestimo}, que a envia ao \texttt{ControladorEmprestimo}.
+
+    \item O \texttt{ControladorEmprestimo} solicita ao \texttt{ServicoEmprestimo} a validação do Requisitante. O serviço obtém o \texttt{Requisitante} através do \texttt{IRepositorioRequisitante} e verifica se a conta se encontra no estado \texttt{ATIVA} e se não existem impedimentos ao empréstimo.
+
+    \item O Bibliotecário introduz o identificador do exemplar na \texttt{VistaEmprestimo}, que o envia ao \texttt{ControladorEmprestimo}.
+
+    \item O \texttt{ControladorEmprestimo} solicita ao \texttt{ServicoEmprestimo} o registo do empréstimo. O serviço obtém o \texttt{Exemplar} através do \texttt{IRepositorioExemplar} e verifica se este se encontra no estado \texttt{DISPONIVEL} ou se está \texttt{RESERVADO} para o Requisitante em questão, consultando o \texttt{IRepositorioReserva}. Verifica também, através do \texttt{IRepositorioEmprestimo}, se o Requisitante não atingiu o limite de empréstimos ativos.
+
+    \item O \texttt{ServicoEmprestimo} calcula a data limite de devolução, somando à data do empréstimo o prazo de empréstimo definido pela biblioteca.
+
+    \item O \texttt{ServicoEmprestimo} cria um \texttt{Emprestimo} no estado \texttt{ATIVO} e altera o estado operacional do \texttt{Exemplar} para \texttt{EMPRESTADO}. Caso o exemplar estivesse reservado para o Requisitante, a respetiva \texttt{Reserva} passa ao estado \texttt{CONCLUIDA}. Todas as alterações são persistidas numa única operação, de modo a garantir a integridade dos dados.
+
+    \item O \texttt{ServicoEmprestimo} devolve um \texttt{DTOConfirmacaoEmprestimo} ao \texttt{ControladorEmprestimo}, que atualiza a \texttt{VistaEmprestimo} com a confirmação e a data limite de devolução.
+\end{enumerate}
+
+\paragraph{Cenários alternativos:}
+\begin{itemize}
+    \item \textbf{3a. Conta inativa ou com impedimentos:} no passo 2, o \texttt{ServicoEmprestimo} recusa a validação e indica o motivo, que a \texttt{VistaEmprestimo} apresenta ao Bibliotecário. O empréstimo não é registado.
+    \item \textbf{5a. Exemplar indisponível ou reservado para outro Requisitante:} no passo 4, o \texttt{ServicoEmprestimo} recusa o registo e indica o motivo. Nenhum dado é alterado.
+    \item \textbf{5b. Limite de empréstimos atingido:} no passo 4, o \texttt{ServicoEmprestimo} recusa o registo e informa que o limite foi atingido. Nenhum dado é alterado.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Realização do UC02 -- Devolver Exemplar}
+
+\paragraph{Componentes envolvidos:} \texttt{VistaDevolucao}, \texttt{ControladorDevolucao}, \texttt{ServicoDevolucao}, \texttt{ServicoAtribuicaoReserva}, \texttt{IRepositorioEmprestimo}, \texttt{IRepositorioExemplar}, \texttt{DTOConfirmacaoDevolucao}, \texttt{Emprestimo} e \texttt{Exemplar}.
+
+A Figura~\ref{fig:seq-uc02} apresenta o diagrama de sequência do cenário principal e dos cenários alternativos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/sequencia_uc02_devolver_exemplar.png}
+    \caption{Diagrama de sequência do UC02 -- Devolver Exemplar}
+    \label{fig:seq-uc02}
+\end{figure}
+
+\paragraph{Sequência de interação:}
+\begin{enumerate}
+    \item O Bibliotecário introduz o identificador do exemplar devolvido na \texttt{VistaDevolucao}, que o envia ao \texttt{ControladorDevolucao}.
+
+    \item O \texttt{ControladorDevolucao} solicita ao \texttt{ServicoDevolucao} o processamento da devolução.
+
+    \item O \texttt{ServicoDevolucao} obtém o empréstimo ativo do exemplar através do \texttt{IRepositorioEmprestimo} e verifica se a devolução ocorre dentro do prazo.
+
+    \item O \texttt{ServicoDevolucao} regista a data e a hora da devolução e altera o estado do \texttt{Emprestimo} para \texttt{CONCLUIDO}.
+
+    \item O \texttt{ServicoDevolucao} solicita ao \texttt{ServicoAtribuicaoReserva} a atribuição do exemplar devolvido (realização do \texttt{UC06}), que o atribui à reserva seguinte na fila de espera ou o deixa no estado \texttt{DISPONIVEL}.
+
+    \item As alterações são persistidas numa única operação. O \texttt{ServicoDevolucao} devolve um \texttt{DTOConfirmacaoDevolucao} ao \texttt{ControladorDevolucao}, que apresenta o resultado na \texttt{VistaDevolucao}, incluindo, quando aplicável, a indicação de que o exemplar deve ser colocado no local destinado às reservas.
+\end{enumerate}
+
+\paragraph{Cenários alternativos:}
+\begin{itemize}
+    \item \textbf{3a. Devolução fora do prazo:} no passo 3, o \texttt{ServicoDevolucao} verifica que a data limite foi ultrapassada, regista o atraso no \texttt{Emprestimo} e prossegue no passo 4. A \texttt{VistaDevolucao} informa o Bibliotecário do atraso.
+    \item \textbf{4a. Exemplar danificado:} o Bibliotecário assinala na \texttt{VistaDevolucao} que o exemplar está danificado. Depois do passo 4, o \texttt{ServicoDevolucao} altera o estado de conservação do \texttt{Exemplar} para \texttt{DANIFICADO} e o estado operacional para \texttt{EM\_MANUTENCAO}, sem executar o passo 5.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Realização do UC06 -- Atribuir Exemplar a Reserva}
+
+\paragraph{Componentes envolvidos:} \texttt{ServicoAtribuicaoReserva}, \texttt{IRepositorioReserva}, \texttt{IRepositorioExemplar}, \texttt{ResultadoAtribuicao}, \texttt{Reserva} e \texttt{Exemplar}.
+
+A Figura~\ref{fig:seq-uc06} apresenta o diagrama de sequência do cenário principal e dos cenários alternativos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/sequencia_uc06_atribuir_exemplar.png}
+    \caption{Diagrama de sequência do UC06 -- Atribuir Exemplar a Reserva}
+    \label{fig:seq-uc06}
+\end{figure}
+
+Este caso de utilização é incluído pelo \texttt{UC02}, pelo \texttt{UC07} e pelo \texttt{UC09}, que invocam o \texttt{ServicoAtribuicaoReserva} sempre que um exemplar fica livre.
+
+\paragraph{Sequência de interação:}
+\begin{enumerate}
+    \item O \texttt{ServicoAtribuicaoReserva} recebe o exemplar livre e obtém, através do \texttt{IRepositorioReserva}, a reserva no estado \texttt{PENDENTE} mais antiga para a respetiva obra bibliográfica, respeitando a ordem de criação das reservas elegíveis.
+
+    \item O serviço associa o \texttt{Exemplar} à \texttt{Reserva}, altera o estado da reserva para \texttt{AGUARDANDO\_LEVANTAMENTO} e define a data limite de levantamento.
+
+    \item O serviço altera o estado operacional do \texttt{Exemplar} para \texttt{RESERVADO} e devolve ao serviço que o invocou a indicação de que o exemplar ficou reservado.
+\end{enumerate}
+
+\paragraph{Cenários alternativos:}
+\begin{itemize}
+    \item \textbf{2a. Inexistência de reservas elegíveis:} no passo 1, o \texttt{IRepositorioReserva} não devolve nenhuma reserva elegível. O serviço altera o estado operacional do \texttt{Exemplar} para \texttt{DISPONIVEL} e devolve essa indicação.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Realização do UC03 -- Reservar Obra Bibliográfica}
+
+\paragraph{Componentes envolvidos:} \texttt{VistaReserva}, \texttt{ControladorReserva}, \texttt{ServicoReserva}, \texttt{IRepositorioExemplar}, \texttt{IRepositorioRequisitante}, \texttt{IRepositorioReserva}, \texttt{DTOConfirmacaoReserva}, \texttt{Requisitante} e \texttt{Reserva}.
+
+A Figura~\ref{fig:seq-uc03} apresenta o diagrama de sequência do cenário principal e dos cenários alternativos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/sequencia_uc03_reservar_obra.png}
+    \caption{Diagrama de sequência do UC03 -- Reservar Obra Bibliográfica}
+    \label{fig:seq-uc03}
+\end{figure}
+
+\paragraph{Sequência de interação:}
+\begin{enumerate}
+    \item O Requisitante seleciona a opção de reserva na \texttt{VistaReserva}, a partir da página de detalhes da obra. A vista envia o pedido ao \texttt{ControladorReserva}.
+
+    \item O \texttt{ControladorReserva} encaminha o pedido para o \texttt{ServicoReserva}, que confirma, através do \texttt{IRepositorioExemplar}, que não existem exemplares da obra no estado \texttt{DISPONIVEL}.
+
+    \item O \texttt{ServicoReserva} obtém o \texttt{Requisitante} através do \texttt{IRepositorioRequisitante} e verifica se a conta não se encontra no estado \texttt{SUSPENSA}. Verifica também, através do \texttt{IRepositorioReserva}, se o Requisitante não possui já uma reserva ativa para a mesma obra.
+
+    \item O \texttt{ServicoReserva} cria uma \texttt{Reserva} no estado \texttt{PENDENTE}, no final da fila de espera da obra, e regista-a através do \texttt{IRepositorioReserva}.
+
+    \item O \texttt{ServicoReserva} devolve um \texttt{DTOConfirmacaoReserva}, com a posição na fila de espera, ao \texttt{ControladorReserva}, que apresenta a confirmação na \texttt{VistaReserva}.
+\end{enumerate}
+
+\paragraph{Cenários alternativos:}
+\begin{itemize}
+    \item \textbf{2a. Existência de exemplares disponíveis:} no passo 2, o \texttt{ServicoReserva} recusa o pedido e informa que a obra tem exemplares disponíveis.
+    \item \textbf{3a. Reserva já existente ou conta com impedimentos:} no passo 3, o \texttt{ServicoReserva} recusa o pedido e indica o motivo. Nenhuma reserva é criada.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Realização do UC04 -- Catalogar Obra Bibliográfica}
+
+\paragraph{Componentes envolvidos:} \texttt{VistaCatalogacao}, \texttt{ControladorCatalogacao}, \texttt{ServicoCatalogacao}, \texttt{IRepositorioObra}, \texttt{IRepositorioExemplar}, \texttt{DTOVerificacaoCodigo}, \texttt{DTONovaObra}, \texttt{DTOObra}, \texttt{ObraBibliografica}, \texttt{Livro}, \texttt{Revista} e \texttt{Exemplar}.
+
+A Figura~\ref{fig:seq-uc04} apresenta o diagrama de sequência do cenário principal e dos cenários alternativos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/sequencia_uc04_catalogar_obra.png}
+    \caption{Diagrama de sequência do UC04 -- Catalogar Obra Bibliográfica}
+    \label{fig:seq-uc04}
+\end{figure}
+
+\paragraph{Sequência de interação:}
+\begin{enumerate}
+    \item O Bibliotecário seleciona na \texttt{VistaCatalogacao} o tipo de obra (\texttt{Livro} ou \texttt{Revista}) e introduz o ISBN ou o ISSN. A vista envia os dados ao \texttt{ControladorCatalogacao}.
+
+    \item O \texttt{ControladorCatalogacao} solicita ao \texttt{ServicoCatalogacao} a verificação do código. O serviço consulta o \texttt{IRepositorioObra} e confirma que não existe nenhuma obra registada com esse código.
+
+    \item O Bibliotecário preenche na \texttt{VistaCatalogacao} os dados da obra (título, autor, editora, ano de publicação, categoria e capa e, no caso das revistas, o volume e o número) e indica os exemplares a registar, com a respetiva localização.
+
+    \item O \texttt{ControladorCatalogacao} envia os dados ao \texttt{ServicoCatalogacao}, que cria a instância de \texttt{Livro} ou de \texttt{Revista} e os \texttt{Exemplar} correspondentes, atribuindo a cada exemplar um identificador único e o estado \texttt{DISPONIVEL}.
+
+    \item O \texttt{ServicoCatalogacao} persiste a obra e os exemplares numa única operação, através do \texttt{IRepositorioObra} e do \texttt{IRepositorioExemplar}, e devolve um \texttt{DTOObra} ao \texttt{ControladorCatalogacao}, que apresenta a confirmação na \texttt{VistaCatalogacao}.
+\end{enumerate}
+
+\paragraph{Cenários alternativos:}
+\begin{itemize}
+    \item \textbf{4a. Revista com o mesmo ISSN já registada:} no passo 2, o \texttt{ServicoCatalogacao} devolve os números da revista já registados. Se o número a catalogar não existir, o processo continua no passo 3 como uma nova obra; se existir, o Bibliotecário seleciona-o e indica apenas os novos exemplares, que o serviço associa à obra existente.
+    \item \textbf{4b. Livro já existente:} no passo 2, o \texttt{ServicoCatalogacao} devolve a obra registada com o ISBN introduzido. O Bibliotecário indica apenas os novos exemplares, que o serviço associa à obra existente, sem criar um registo duplicado.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Realização do UC05 -- Consultar Catálogo Público}
+
+\paragraph{Componentes envolvidos:} \texttt{VistaCatalogo}, \texttt{ControladorCatalogo}, \texttt{ServicoConsulta}, \texttt{IRepositorioObra}, \texttt{IRepositorioExemplar} e \texttt{DTOObraConsulta}.
+
+A Figura~\ref{fig:seq-uc05} apresenta o diagrama de sequência do cenário principal e dos cenários alternativos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/diagrams/sequencia_uc05_consultar_catalogo.png}
+    \caption{Diagrama de sequência do UC05 -- Consultar Catálogo Público}
+    \label{fig:seq-uc05}
+\end{figure}
+
+\paragraph{Sequência de interação:}
+\begin{enumerate}
+    \item O Utilizador introduz os critérios de pesquisa (título, autor, ISBN ou palavras-chave) e, opcionalmente, filtros na \texttt{VistaCatalogo}, que os envia ao \texttt{ControladorCatalogo}.
+
+    \item O \texttt{ControladorCatalogo} solicita ao \texttt{ServicoConsulta} a execução da pesquisa.
+
+    \item O \texttt{ServicoConsulta} obtém do \texttt{IRepositorioObra} as obras que correspondem aos critérios e verifica, através do \texttt{IRepositorioExemplar}, se cada obra tem pelo menos um exemplar no estado \texttt{DISPONIVEL}.
+
+    \item O \texttt{ServicoConsulta} converte os resultados numa coleção de \texttt{DTOObraConsulta}, com os dados gerais de cada obra e a indicação de existirem ou não exemplares livres, sem identificar os exemplares.
+
+    \item O \texttt{ControladorCatalogo} recebe a coleção e atualiza a lista de resultados apresentada na \texttt{VistaCatalogo}. Quando o Utilizador seleciona uma obra, o mesmo fluxo devolve a ficha da obra.
+\end{enumerate}
+
+\paragraph{Cenários alternativos:}
+\begin{itemize}
+    \item \textbf{3a. Pesquisa sem resultados:} no passo 3, o \texttt{IRepositorioObra} não devolve nenhuma obra. O \texttt{ServicoConsulta} devolve uma coleção vazia e a \texttt{VistaCatalogo} sugere a alteração dos critérios de pesquisa.
+\end{itemize}
+
+\section{Verificação}
+
+A Tabela~\ref{tab:verificacao-interacao} relaciona os passos e os cenários de cada caso de utilização, tal como especificados nos requisitos, com as mensagens que os realizam nos diagramas de sequência.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}l|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{UC} & \textbf{Passos e cenários} & \textbf{Mensagens que os realizam} \\ \hline
+UC01 & Passos 2--3; 3a & \texttt{validarRequisitante}, \texttt{obterPorId}; \texttt{recusa(motivo)} \\
+ & Passos 4--5; 5a, 5b & \texttt{registarEmprestimo}, \texttt{obterReservaAguardando}, \texttt{contarEmprestimosAtivos}; \texttt{recusa} \\
+ & Passos 6--8 & \texttt{calcularDataLimite}, \texttt{guardar}, \texttt{DTOConfirmacaoEmprestimo} \\ \hline
+UC02 & Passos 1--3; 3a & \texttt{registarDevolucao}, \texttt{obterEmprestimoAtivo}; registo do atraso (\texttt{opt}) \\
+ & Passo 4; 4a & \texttt{concluir}; estado \texttt{EM\_MANUTENCAO} \\
+ & Passos 5--6 & \texttt{ref} UC06, \texttt{guardar}, \texttt{DTOConfirmacaoDevolucao} \\ \hline
+UC06 & Passos 1--2; 2a & \texttt{atribuirExemplar}, \texttt{obterReservaPendenteMaisAntiga}; estado \texttt{DISPONIVEL} \\
+ & Passos 3--7 & \texttt{reserva.atribuir}, estado \texttt{RESERVADO}, \texttt{guardar} \\ \hline
+UC03 & Passo 2; 2a & \texttt{existeExemplarDisponivel}; \texttt{recusa} \\
+ & Passo 3; 3a & \texttt{obterPorId}, \texttt{existeReservaAtiva}; \texttt{recusa} \\
+ & Passos 4--5 & \texttt{contarReservasPendentes}, \texttt{guardar}, \texttt{DTOConfirmacaoReserva} \\ \hline
+UC04 & Passos 2--4; 4a, 4b & \texttt{verificarCodigo}, \texttt{procurarPorCodigo}; \texttt{adicionarExemplares} \\
+ & Passos 5--8 & \texttt{catalogarObra}, \texttt{guardar}, \texttt{DTOObra} \\ \hline
+UC05 & Passos 2--4; 3a & \texttt{pesquisar}, \texttt{procurarObras}, \texttt{existeExemplarDisponivel}; lista vazia \\
+ & Passos 5--6 & \texttt{obterFicha}, \texttt{DTOObraConsulta} \\ \hline
+\end{tabularx}
+\caption{Verificação do modelo de interação face aos requisitos}
+\label{tab:verificacao-interacao}
+\end{table}
+
+Todos os cenários selecionados são realizados pelos componentes identificados, sem componentes adicionais, e as operações que alteram vários objetos são executadas como uma operação única, de acordo com o requisito de integridade dos dados (RS09).

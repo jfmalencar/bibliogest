@@ -1,0 +1,107 @@
+@startuml mecanismo_catalogo
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+
+package "Apresentação" {
+  class VistaCatalogacao <<boundary>>
+  class VistaCatalogo <<boundary>>
+  class ControladorCatalogacao <<control>> {
+    +verificarCodigo(tipo, codigo) : DTOVerificacaoCodigo
+    +catalogarObra(dados : DTONovaObra) : DTOObra
+    +adicionarExemplares(idObra, exemplares) : DTOObra
+  }
+  class ControladorCatalogo <<control>> {
+    +pesquisar(criterios) : List<DTOObraConsulta>
+    +obterFicha(idObra) : DTOObraConsulta
+  }
+}
+
+package "Domínio" {
+  package "Serviços" {
+    class ServicoCatalogacao <<control>> {
+      +verificarCodigo(tipo, codigo) : DTOVerificacaoCodigo
+      +catalogarObra(dados : DTONovaObra) : DTOObra
+      +adicionarExemplares(idObra, exemplares) : DTOObra
+    }
+    class ServicoConsulta <<control>> {
+      +pesquisar(criterios) : List<DTOObraConsulta>
+      +obterFicha(idObra) : DTOObraConsulta
+    }
+  }
+  package "Interfaces de Repositório" {
+    interface IRepositorioObra {
+      +procurarPorCodigo(tipo, codigo) : List<ObraBibliografica>
+      +procurarObras(criterios) : List<ObraBibliografica>
+      +obterPorId(idObra) : ObraBibliografica
+      +guardar(obra)
+    }
+    interface IRepositorioExemplar {
+      +existeExemplarDisponivel(idObra) : boolean
+      +guardar(exemplares)
+    }
+  }
+  package "Entidades" {
+    abstract class ObraBibliografica <<entity>> {
+      -nomeObra : String
+      -autor : String
+      -editora : String
+      -anoPublicacao : int
+      -categoria : String
+      -capa : String
+    }
+    class Livro <<entity>> {
+      -isbn : String
+      -edicao : String
+    }
+    class Revista <<entity>> {
+      -issn : String
+      -volume : int
+      -numero : int
+    }
+    class Exemplar <<entity>> {
+      -localizacaoEstante : String
+      -estado : EstadoOperacional
+      -estadoConservacao : EstadoConservacao
+      +alterarEstado(novoEstado)
+    }
+  }
+  package "DTO" {
+    class DTONovaObra <<DTO>>
+    class DTOObra <<DTO>>
+    class DTOVerificacaoCodigo <<DTO>>
+    class DTOObraConsulta <<DTO>> {
+      +dadosGerais
+      +existemExemplaresLivres : boolean
+    }
+  }
+}
+
+package "Acesso a Dados" {
+  class RepositorioObraDAO
+  class RepositorioExemplarDAO
+}
+
+VistaCatalogacao -down-> ControladorCatalogacao
+VistaCatalogo -down-> ControladorCatalogo
+ControladorCatalogacao -down-> ServicoCatalogacao
+ControladorCatalogo -down-> ServicoConsulta
+ServicoCatalogacao -down-> IRepositorioObra
+ServicoCatalogacao -down-> IRepositorioExemplar
+ServicoConsulta -down-> IRepositorioObra
+ServicoConsulta -down-> IRepositorioExemplar
+IRepositorioObra -[hidden]down- ObraBibliografica
+ObraBibliografica <|-- Livro
+ObraBibliografica <|-- Revista
+ObraBibliografica "1" *-right- "0..*" Exemplar
+Livro -[hidden]down- DTONovaObra
+ServicoCatalogacao ..> DTOObra : <<cria>>
+ServicoCatalogacao ..> DTOVerificacaoCodigo : <<cria>>
+ServicoConsulta ..> DTOObraConsulta : <<cria>>
+DTONovaObra -[hidden]down- RepositorioObraDAO
+RepositorioObraDAO .up.|> IRepositorioObra
+RepositorioExemplarDAO .up.|> IRepositorioExemplar
+@enduml

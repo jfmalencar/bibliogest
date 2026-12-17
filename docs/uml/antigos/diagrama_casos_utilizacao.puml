@@ -1,0 +1,68 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+skinparam nodesep 15
+skinparam ranksep 30
+
+actor "Utilizador Não Registado" as N_Registado
+actor "Utilizador Registado\n(Abstrato)" as Registado <<Abstrato>>
+actor "Requisitante" as Requisitante
+actor "Bibliotecário" as Bibliotecario
+actor "Gestor / Administrador" as Gestor
+
+' Herança entre atores
+Registado <|-down- Requisitante
+Registado <|-down- Bibliotecario
+Registado <|-down- Gestor
+
+rectangle "BiblioGest (Sistema de Gestão de Biblioteca)" {
+
+    ' --- Núcleo 1: Catálogo e Acesso Público ---
+    usecase "Consultar Catálogo Público" as UC_ConsultarCatalogo
+    usecase "Consultar Disponibilidade de Exemplares" as UC_ConsultarDisp
+    usecase "Autenticar Utilizador" as UC_Autenticar
+
+    ' --- Núcleo 2: Serviços do Requisitante ---
+    usecase "Consultar Empréstimos e Histórico" as UC_ConsultarEmprestimos
+    usecase "Reservar Título" as UC_Reservar
+    usecase "Cancelar Reserva" as UC_CancelarReserva
+
+    ' --- Núcleo 3: Operações do Bibliotecário ---
+    usecase "Emprestar Exemplar" as UC_Emprestar
+    usecase "Devolver Exemplar" as UC_Devolver
+    usecase "Catalogar Obra Bibliográfica" as UC_CatalogarObra
+    usecase "Gerir Estado dos Exemplares" as UC_GerirExemplares
+    usecase "Alocar Exemplar a Reserva" as UC_AlocarReserva
+
+    ' --- Núcleo 4: Administração e Gestão ---
+    usecase "Consultar Relatórios de Utilização" as UC_Relatorios
+    usecase "Gerir Contas de Utilizadores" as UC_GerirUtilizadores
+    usecase "Planear Aquisições de Acervo" as UC_PlanearAquisicoes
+
+    ' --- Associações de Atores Não Registados e Registados ---
+    N_Registado -- UC_ConsultarCatalogo
+    Registado -- UC_Autenticar
+
+    ' --- Associações do Requisitante ---
+    Requisitante -- UC_ConsultarEmprestimos
+    Requisitante -- UC_Reservar
+    Requisitante -- UC_CancelarReserva
+
+    ' --- Associações do Bibliotecário ---
+    Bibliotecario -- UC_Emprestar
+    Bibliotecario -- UC_Devolver
+    Bibliotecario -- UC_CatalogarObra
+    Bibliotecario -- UC_GerirExemplares
+
+    ' --- Associações do Gestor ---
+    Gestor -- UC_Relatorios
+    Gestor -- UC_GerirUtilizadores
+    Gestor -- UC_PlanearAquisicoes
+
+    ' --- Relacionamentos <<include>> e <<extend>> ---
+    UC_ConsultarDisp .> UC_ConsultarCatalogo : <<extend>>
+    UC_Devolver .> UC_AlocarReserva : <<include>>
+    UC_PlanearAquisicoes .> UC_Relatorios : <<include>>
+}
+@enduml
