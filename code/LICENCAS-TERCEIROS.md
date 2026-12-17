@@ -2,9 +2,9 @@
 
 Parte do frontend vem do projeto [DiárioLX](https://github.com/jfmalencar/DiarioLX), de Jessé Alencar e Julianne Lobato, com adaptações:
 
-- `js/src/shared/components`, exceto `PaginaNaoEncontrada.tsx` e `SeletorIdioma.tsx`
+- `js/src/shared/components`, exceto `MenuSessao.tsx`, `PaginaNaoEncontrada.tsx`, `RequerPerfil.tsx` e `SeletorIdioma.tsx`
 - `js/src/shared/hooks/useFilters.ts`, `useLoadMore.ts` e `useSnackbar.ts`
-- `js/src/shared/types` e `js/src/shared/utils`
+- `js/src/shared/types` e `js/src/shared/utils`, exceto `perfil.ts`
 - `js/src/app/providers/SnackbarProvider.tsx`
 - `js/eslint.config.js` e `js/tsconfig*.json`
 

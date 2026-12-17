@@ -1,5 +1,14 @@
+server:
+  servlet:
+    session:
+      cookie:
+        # Os testes falam HTTP, e o cliente só enviaria um cookie seguro por HTTPS.
+        secure: false
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5436/bibliogest
     username: bibliogest
     password: bibliogest
+  flyway:
+    locations: classpath:db/migration,classpath:db/desenvolvimento

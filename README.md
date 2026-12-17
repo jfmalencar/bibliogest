@@ -6,7 +6,7 @@ Projeto individual da unidade curricular de Engenharia de Software do Mestrado e
 
 ## Estado
 
-A visão, os requisitos e a arquitetura estão documentados. Em `code/` está o esqueleto da aplicação, ainda sem casos de utilização. O próximo objetivo é o mecanismo de Empréstimos (UC01, UC02 e UC06), com testes.
+A visão, os requisitos e a arquitetura estão documentados. Está implementado o início de sessão com os três perfis (UC12). O próximo objetivo é o mecanismo de Empréstimos (UC01, UC02 e UC06), com testes.
 
 ## Documentação
 
@@ -72,6 +72,15 @@ npm ci
 npm run dev
 ```
 
+Em desenvolvimento existem estas contas, todas com a palavra-passe `biblioteca`:
+
+| Nome de utilizador | Perfil |
+| --- | --- |
+| `requisitante` | Requisitante |
+| `suspenso` | Requisitante com a conta suspensa |
+| `bibliotecario` | Bibliotecário |
+| `gestor` | Gestor |
+
 Para trabalhar só no frontend, com respostas simuladas, copie `.env.example` para `.env` antes de `npm run dev`.
 
 ### Testes
@@ -90,6 +99,13 @@ docker compose up -d --build
 ```
 
 A aplicação fica em `https://localhost`. Na primeira vez é criado um certificado autoassinado, por isso o navegador mostra um aviso.
+
+A instalação começa sem contas. Para criar a de um bibliotecário ou de um gestor:
+
+```bash
+docker compose cp criar-conta.sql postgres:/tmp/criar-conta.sql
+docker compose exec postgres psql -U bibliogest -f /tmp/criar-conta.sql
+```
 
 ## Compilar os documentos
 

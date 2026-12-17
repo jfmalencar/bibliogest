@@ -11,6 +11,7 @@ dependencies {
 
     implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.5"))
     implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
@@ -26,6 +27,10 @@ kotlin {
 
 tasks.bootJar {
     archiveFileName = "bibliogest-backend.jar"
+}
+
+tasks.bootRun {
+    systemProperty("spring.profiles.active", "dev")
 }
 
 tasks.jar {

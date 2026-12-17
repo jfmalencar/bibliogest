@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router';
 
+import { MenuSessao } from '@/shared/components/MenuSessao';
 import { ScrollToTop } from '@/shared/components/ScrollToTop';
 import { SeletorIdioma } from '@/shared/components/SeletorIdioma';
 import { useI18n } from '@/shared/hooks/useI18n';
@@ -16,6 +17,7 @@ export const BackofficeLayout = () => {
           <NavLink to='/backoffice' end className='text-white'>{t('menu.inicio')}</NavLink>
         </nav>
         <div className='mt-lg-auto d-flex flex-column gap-3 align-items-start'>
+          <MenuSessao />
           <SeletorIdioma />
           <Link to='/' className='small text-white'>{t('gestao.ver_site')}</Link>
         </div>

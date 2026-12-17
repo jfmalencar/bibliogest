@@ -1,0 +1,4 @@
+# Perfil usado por ./gradlew :host:bootRun. Nunca usar em produção: cria contas com palavra-passe conhecida.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/desenvolvimento

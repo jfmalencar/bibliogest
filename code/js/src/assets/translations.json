@@ -6,6 +6,8 @@
     "common.loading": "A carregar",
     "common.optional": "opcional",
     "common.warning": "Aviso",
+    "erro.acesso_negado": "Sem acesso a esta página",
+    "erro.acesso_negado_descricao": "O seu perfil não permite abrir esta página.",
     "erro.desconhecido": "Ocorreu um erro. Tente novamente.",
     "erro.pagina_nao_encontrada": "Página não encontrada",
     "erro.pagina_nao_encontrada_descricao": "O endereço que abriu não existe.",
@@ -27,7 +29,13 @@
     "inicio.titulo": "Biblioteca",
     "menu.gestao": "Área de gestão",
     "menu.inicio": "Início",
-    "menu.principal": "Menu principal"
+    "menu.principal": "Menu principal",
+    "sessao.credenciais_invalidas": "O nome de utilizador ou a palavra-passe não estão corretos.",
+    "sessao.entrar": "Entrar",
+    "sessao.nome_utilizador": "Nome de utilizador",
+    "sessao.palavra_passe": "Palavra-passe",
+    "sessao.sair": "Sair",
+    "sessao.titulo": "Iniciar sessão"
   },
   "en": {
     "common.cancel": "Cancel",
@@ -36,6 +44,8 @@
     "common.loading": "Loading",
     "common.optional": "optional",
     "common.warning": "Warning",
+    "erro.acesso_negado": "No access to this page",
+    "erro.acesso_negado_descricao": "Your profile does not allow you to open this page.",
     "erro.desconhecido": "Something went wrong. Please try again.",
     "erro.pagina_nao_encontrada": "Page not found",
     "erro.pagina_nao_encontrada_descricao": "The address you opened does not exist.",
@@ -57,6 +67,12 @@
     "inicio.titulo": "Library",
     "menu.gestao": "Management area",
     "menu.inicio": "Home",
-    "menu.principal": "Main menu"
+    "menu.principal": "Main menu",
+    "sessao.credenciais_invalidas": "The username or password is incorrect.",
+    "sessao.entrar": "Sign in",
+    "sessao.nome_utilizador": "Username",
+    "sessao.palavra_passe": "Password",
+    "sessao.sair": "Sign out",
+    "sessao.titulo": "Sign in"
   }
 }

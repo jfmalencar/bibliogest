@@ -1,12 +1,16 @@
 import { Link, NavLink, Outlet } from 'react-router';
 
+import { MenuSessao } from '@/shared/components/MenuSessao';
 import { ScrollToTop } from '@/shared/components/ScrollToTop';
 import { SeletorIdioma } from '@/shared/components/SeletorIdioma';
 import { useEstadoServico } from '@/shared/hooks/useEstadoServico';
 import { useI18n } from '@/shared/hooks/useI18n';
+import { useSessao } from '@/shared/hooks/useSessao';
+import { perfisGestao } from '@/shared/utils/perfil';
 
 export const PublicLayout = () => {
   const { t } = useI18n();
+  const { sessao } = useSessao();
   const estado = useEstadoServico();
 
   return (
@@ -17,8 +21,10 @@ export const PublicLayout = () => {
           <Link to='/' className='h4 mb-0 text-white text-decoration-none me-auto'>BiblioGest</Link>
           <nav className='d-flex flex-wrap gap-3' aria-label={t('menu.principal')}>
             <NavLink to='/' end className='text-white'>{t('menu.inicio')}</NavLink>
-            <NavLink to='/backoffice' className='text-white' data-testid='ligacao-gestao'>{t('menu.gestao')}</NavLink>
+            {sessao && perfisGestao.includes(sessao.perfil) &&
+              <NavLink to='/backoffice' className='text-white'>{t('menu.gestao')}</NavLink>}
           </nav>
+          <MenuSessao />
           <SeletorIdioma />
         </div>
       </header>
