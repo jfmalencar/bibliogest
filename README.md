@@ -6,7 +6,7 @@ Projeto individual da unidade curricular de Engenharia de Software do Mestrado e
 
 ## Estado
 
-A visão, os requisitos e a arquitetura estão documentados. A implementação ainda não começou: o primeiro objetivo é o mecanismo de Empréstimos (UC01, UC02 e UC06), com testes.
+A visão, os requisitos e a arquitetura estão documentados. Em `code/` está o esqueleto da aplicação, ainda sem casos de utilização. O próximo objetivo é o mecanismo de Empréstimos (UC01, UC02 e UC06), com testes.
 
 ## Documentação
 
@@ -30,7 +30,7 @@ As versões entregues em cada iteração estão em [`docs/entregas`](docs/entreg
 
 O UC06 (Atribuir Exemplar a Reserva) é incluído pelo UC02, que entrega o exemplar devolvido à reserva mais antiga da fila. A lista completa, do UC01 ao UC13, está no documento de Requisitos.
 
-## Arquitetura prevista
+## Arquitetura
 
 A solução tem três camadas (apresentação, domínio e acesso a dados) e seis subsistemas: Catálogo, Empréstimos, Reservas, Contas, Relatórios e Prazos.
 
@@ -42,11 +42,54 @@ A solução tem três camadas (apresentação, domínio e acesso a dados) e seis
 ## Organização do repositório
 
 ```text
-code/             código-fonte (por iniciar)
+code/jvm/         backend, com um módulo Gradle por camada
+code/js/          frontend
+code/deploy/      implantação com Docker Compose
 docs/entregas/    PDF entregues em cada iteração
 docs/latex/       fontes LaTeX dos documentos
 docs/uml/         diagramas em PlantUML
 ```
+
+## Executar
+
+São precisos o Docker, o JDK 21 e o Node 22. Em Windows, use `gradlew.bat` em vez de `./gradlew`.
+
+### Desenvolvimento
+
+Backend, em `http://localhost:8181`:
+
+```bash
+cd code/jvm
+docker compose up -d bd
+./gradlew :host:bootRun
+```
+
+Frontend, em `http://localhost:5173`:
+
+```bash
+cd code/js
+npm ci
+npm run dev
+```
+
+Para trabalhar só no frontend, com respostas simuladas, copie `.env.example` para `.env` antes de `npm run dev`.
+
+### Testes
+
+```bash
+cd code/jvm && ./gradlew check      # precisa do Docker a correr
+cd code/js && npx playwright install chromium firefox && npm test
+```
+
+### Implantação
+
+Em `code/deploy`, copie `.env.example` para `.env`, defina a palavra-passe da base de dados e execute:
+
+```bash
+docker compose up -d --build
+```
+
+A aplicação fica em `https://localhost`. Na primeira vez é criado um certificado autoassinado, por isso o navegador mostra um aviso.
 
 ## Compilar os documentos
 
@@ -65,4 +108,4 @@ Jessé Alencar
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE). Parte do frontend vem do projeto DiárioLX: ver [código reutilizado](code/LICENCAS-TERCEIROS.md).

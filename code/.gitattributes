@@ -1,0 +1,4 @@
+# Estes ficheiros correm em Linux, mesmo quando o repositório está em Windows.
+gradlew text eol=lf
+*.sh    text eol=lf
+*.jar   binary

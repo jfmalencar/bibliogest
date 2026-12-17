@@ -1,0 +1,28 @@
+import { Link, NavLink, Outlet } from 'react-router';
+
+import { ScrollToTop } from '@/shared/components/ScrollToTop';
+import { SeletorIdioma } from '@/shared/components/SeletorIdioma';
+import { useI18n } from '@/shared/hooks/useI18n';
+
+export const BackofficeLayout = () => {
+  const { t } = useI18n();
+
+  return (
+    <div className='d-lg-flex'>
+      <ScrollToTop />
+      <aside className='menu-lateral text-white p-4 d-flex flex-column gap-4 flex-shrink-0'>
+        <Link to='/backoffice' className='h4 mb-0 text-white text-decoration-none'>BiblioGest</Link>
+        <nav className='d-flex flex-column gap-2' aria-label={t('menu.principal')}>
+          <NavLink to='/backoffice' end className='text-white'>{t('menu.inicio')}</NavLink>
+        </nav>
+        <div className='mt-lg-auto d-flex flex-column gap-3 align-items-start'>
+          <SeletorIdioma />
+          <Link to='/' className='small text-white'>{t('gestao.ver_site')}</Link>
+        </div>
+      </aside>
+      <main className='flex-grow-1 p-4 p-lg-5'>
+        <Outlet />
+      </main>
+    </div>
+  );
+};

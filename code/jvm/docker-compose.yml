@@ -1,0 +1,34 @@
+name: bibliogest-dev
+
+services:
+  # Desenvolvimento: docker compose up -d bd
+  bd:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bibliogest
+      POSTGRES_USER: bibliogest
+      POSTGRES_PASSWORD: bibliogest
+    ports:
+      - "127.0.0.1:5437:5432"
+    volumes:
+      - bd-dados:/var/lib/postgresql/data
+
+  # Testes de integração: arranca e para com ./gradlew check
+  bd-testes:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bibliogest
+      POSTGRES_USER: bibliogest
+      POSTGRES_PASSWORD: bibliogest
+    ports:
+      - "127.0.0.1:5436:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bibliogest"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  bd-dados:

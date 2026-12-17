@@ -1,0 +1,45 @@
+# Implantação com três contentores (Arquitetura, capítulo 5).
+name: bibliogest
+
+services:
+  nginx:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs
+    depends_on:
+      backend:
+        condition: service_started
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile-backend
+    environment:
+      BD_URL: jdbc:postgresql://postgres:5432/bibliogest
+      BD_UTILIZADOR: bibliogest
+      BD_PALAVRA_PASSE: ${BD_PALAVRA_PASSE:?Defina BD_PALAVRA_PASSE no ficheiro .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bibliogest
+      POSTGRES_USER: bibliogest
+      POSTGRES_PASSWORD: ${BD_PALAVRA_PASSE:?Defina BD_PALAVRA_PASSE no ficheiro .env}
+    volumes:
+      - postgres-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bibliogest"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  postgres-dados:

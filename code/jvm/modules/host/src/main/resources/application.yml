@@ -1,0 +1,20 @@
+server:
+  port: 8181
+
+spring:
+  application:
+    name: bibliogest
+  datasource:
+    # Por omissão, a base de dados de desenvolvimento do docker-compose.yml.
+    url: ${BD_URL:jdbc:postgresql://localhost:5437/bibliogest}
+    username: ${BD_UTILIZADOR:bibliogest}
+    password: ${BD_PALAVRA_PASSE:bibliogest}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+bibliogest:
+  prazo-emprestimo-dias: 15
+  limite-emprestimos: 5
+  prazo-levantamento-dias: 3

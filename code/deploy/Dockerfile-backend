@@ -1,0 +1,12 @@
+FROM eclipse-temurin:21-jdk AS compilacao
+WORKDIR /src
+COPY jvm .
+RUN sh ./gradlew :host:bootJar --no-daemon
+
+FROM eclipse-temurin:21-jre
+RUN useradd --system bibliogest
+USER bibliogest
+WORKDIR /app
+COPY --from=compilacao /src/modules/host/build/libs/bibliogest-backend.jar .
+EXPOSE 8181
+ENTRYPOINT ["java", "-jar", "bibliogest-backend.jar"]
