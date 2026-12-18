@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.ManyToOne
+import jakarta.persistence.Version
 import pt.isel.bibliogest.catalogo.dominio.Exemplar
 import pt.isel.bibliogest.comum.dominio.exigirEstado
 import pt.isel.bibliogest.contas.dominio.Requisitante
@@ -43,6 +44,10 @@ class Emprestimo(
 
     var dataDevolucaoEfetiva: LocalDateTime? = null
         protected set
+
+    /** A verificação de prazos e uma devolução em simultâneo não podem ambas gravar o empréstimo. */
+    @Version
+    val versao: Long = 0
 
     init {
         require(!dataLimiteDevolucao.isBefore(dataEmprestimo)) { "A data limite é anterior ao empréstimo" }

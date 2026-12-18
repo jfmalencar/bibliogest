@@ -10,6 +10,7 @@ import { PaginaGestao } from '@/modules/backoffice/PaginaGestao';
 import { PaginaCatalogacao } from '@/modules/catalogo/PaginaCatalogacao';
 import { PaginaFichaObra } from '@/modules/catalogo/PaginaFichaObra';
 import { PaginaInicial } from '@/modules/catalogo/PaginaInicial';
+import { PaginaReservas } from '@/modules/reservas/PaginaReservas';
 import { PaginaEntrar } from '@/modules/contas/PaginaEntrar';
 import { PaginaDevolucao } from '@/modules/emprestimos/PaginaDevolucao';
 import { PaginaEmprestimo } from '@/modules/emprestimos/PaginaEmprestimo';
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { index: true, element: <PaginaInicial /> },
       { path: 'catalogo/:idObra', element: <PaginaFichaObra /> },
       { path: 'entrar', element: <PaginaEntrar /> },
+      { path: 'reservas', element: <RequerPerfil perfis={['REQUISITANTE']}><PaginaReservas /></RequerPerfil> },
       { path: '*', element: <PaginaNaoEncontrada /> },
     ],
   },

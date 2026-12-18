@@ -9,6 +9,7 @@ import { servicoCatalogo } from '@/shared/services/catalogo';
 import type { DTOObraConsulta } from '@/shared/services/catalogo/catalogo.types';
 import { formatarCodigo } from '@/shared/utils/codigos';
 import { mensagemErro } from '@/shared/utils/erros';
+import { ReservarObra } from '@/modules/reservas/ReservarObra';
 
 import { Disponibilidade } from './comum';
 import { useDescricaoEdicao } from './useDescricaoEdicao';
@@ -65,7 +66,7 @@ export const PaginaFichaObra = () => {
           <p className='text-secondary small mb-1'>{t(obra.tipo === 'LIVRO' ? 'catalogo.livro' : 'catalogo.revista')}</p>
           <h1 className='text-break'>{obra.nomeObra}</h1>
           <div className='mb-3'><Disponibilidade livre={obra.existemExemplaresLivres} /></div>
-          <dl className='mb-0'>
+          <dl className='mb-4'>
             {campos.map(([rotulo, valor]) => (
               <div key={rotulo} className='d-flex gap-2'>
                 <dt className='fw-normal text-secondary'>{rotulo}</dt>
@@ -73,6 +74,9 @@ export const PaginaFichaObra = () => {
               </div>
             ))}
           </dl>
+          <section aria-label={t('reserva.titulo')}>
+            <ReservarObra idObra={obra.idObra} existemExemplaresLivres={obra.existemExemplaresLivres} />
+          </section>
         </div>
       </article>
     </>

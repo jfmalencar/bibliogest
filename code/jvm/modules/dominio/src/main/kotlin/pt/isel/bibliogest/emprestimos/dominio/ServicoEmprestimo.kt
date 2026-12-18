@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional
 import pt.isel.bibliogest.catalogo.dominio.ExemplarInexistenteException
 import pt.isel.bibliogest.catalogo.dominio.IRepositorioExemplar
+import pt.isel.bibliogest.catalogo.dominio.IRepositorioObra
 import pt.isel.bibliogest.comum.dominio.RegrasBiblioteca
 import pt.isel.bibliogest.contas.dominio.IRepositorioRequisitante
 import pt.isel.bibliogest.contas.dominio.RequisitanteInexistenteException
@@ -17,6 +18,7 @@ import java.time.LocalDate
 @Service
 class ServicoEmprestimo(
     private val requisitantes: IRepositorioRequisitante,
+    private val obras: IRepositorioObra,
     private val exemplares: IRepositorioExemplar,
     private val reservas: IRepositorioReserva,
     private val emprestimos: IRepositorioEmprestimo,
@@ -49,6 +51,9 @@ class ServicoEmprestimo(
         requisitante.exigirContaAtiva()
 
         val exemplar = exemplares.obterPorId(idExemplar) ?: throw ExemplarInexistenteException()
+        // Ordem dos bloqueios em todas as operações: requisitante, depois obra, e só então os exemplares e as
+        // reservas. Com a mesma ordem em todo o lado, duas operações não ficam à espera uma da outra.
+        obras.bloquear(exemplar.obra.id)
         val reserva =
             when (exemplar.estadoOperacional) {
                 EstadoOperacional.DISPONIVEL -> {

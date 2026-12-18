@@ -63,6 +63,14 @@ class ServicoEmprestimoTests {
     }
 
     @Test
+    fun `UC01 bloqueia o requisitante e depois a obra, a ordem de todas as operacoes (RS09)`() {
+        servico.registarEmprestimo(ana.id, exemplar.id)
+
+        val registo = repositorios.registo
+        assertEquals(listOf("bloquear requisitante ${ana.id}", "bloquear obra ${exemplar.obra.id}"), registo.take(2))
+    }
+
+    @Test
     fun `UC01 o titular levanta o exemplar reservado e a reserva fica concluida`() {
         val reservado = novoExemplar(estado = EstadoOperacional.RESERVADO)
         val reserva =

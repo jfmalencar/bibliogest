@@ -84,6 +84,8 @@ Em desenvolvimento existem estas contas, todas com a palavra-passe `biblioteca`:
 
 Os perfis `dev` e `test` criam também dez exemplares (identificadores 1 a 10) para experimentar os empréstimos e as devoluções: 1, 2 e 10 estão disponíveis, 3 está emprestado com atraso e a sua obra tem uma reserva, 4 está reservado para `requisitante` e 5 a 9 estão emprestados a `limite`. Há ainda outras obras para a pesquisa no catálogo, como `Mensagem` (poesia), `Ensaio sobre a Cegueira` (sem exemplares livres) e dois números da revista `Ciência & Futuro` (ISSN 2182-1356). Para experimentar a catalogação de um livro que já existe, use o ISBN 978-972-0-04957-5 (Os Maias).
 
+Para as reservas, entre como `requisitante`: pode reservar `Memorial do Convento` (fica em segundo lugar na fila, depois de `limite`) ou `Ensaio sobre a Cegueira`, e em «As minhas reservas» pode cancelar `A Cidade e as Serras`, cujo exemplar está à sua espera. De hora a hora, o backend marca os empréstimos em atraso e dá como expiradas as reservas que não foram levantadas a tempo; a expressão está em `bibliogest.prazos.cron`, no `application.yml`.
+
 Para trabalhar só no frontend, com respostas simuladas, copie `.env.example` para `.env` antes de `npm run dev`.
 
 ### Testes

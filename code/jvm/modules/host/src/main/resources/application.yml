@@ -27,3 +27,6 @@ bibliogest:
   prazo-emprestimo-dias: 15
   limite-emprestimos: 5
   prazo-levantamento-dias: 3
+  prazos:
+    # De hora a hora, aos 5 minutos (segundo minuto hora dia mês dia-da-semana).
+    cron: "0 5 * * * *"

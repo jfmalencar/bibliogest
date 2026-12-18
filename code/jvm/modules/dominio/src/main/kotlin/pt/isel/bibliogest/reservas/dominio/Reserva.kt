@@ -13,7 +13,9 @@ import pt.isel.bibliogest.catalogo.dominio.ObraBibliografica
 import pt.isel.bibliogest.comum.dominio.exigirEstado
 import pt.isel.bibliogest.contas.dominio.Requisitante
 import pt.isel.bibliogest.reservas.dominio.EstadoReserva.AGUARDANDO_LEVANTAMENTO
+import pt.isel.bibliogest.reservas.dominio.EstadoReserva.CANCELADA
 import pt.isel.bibliogest.reservas.dominio.EstadoReserva.CONCLUIDA
+import pt.isel.bibliogest.reservas.dominio.EstadoReserva.EXPIRADA
 import pt.isel.bibliogest.reservas.dominio.EstadoReserva.PENDENTE
 import java.time.LocalDateTime
 
@@ -72,4 +74,24 @@ class Reserva(
         exigirEstado("Reserva", estado, "concluir", AGUARDANDO_LEVANTAMENTO)
         estado = CONCLUIDA
     }
+
+    /**
+     * UC07. Se a reserva já tinha exemplar (cenário 5a), quem cancela tem de o libertar através do UC06.
+     * O exemplar fica registado na reserva, para o histórico.
+     */
+    fun cancelar() {
+        exigirEstado("Reserva", estado, "cancelar", PENDENTE, AGUARDANDO_LEVANTAMENTO)
+        estado = CANCELADA
+    }
+
+    /** Evento temporal: o prazo de levantamento terminou. O exemplar também tem de ser libertado. */
+    fun expirar(agora: LocalDateTime) {
+        exigirEstado("Reserva", estado, "expirar", AGUARDANDO_LEVANTAMENTO)
+        check(prazoUltrapassadoEm(agora)) { "O prazo de levantamento ainda não terminou" }
+        estado = EXPIRADA
+    }
+
+    fun prazoUltrapassadoEm(agora: LocalDateTime) = dataLimiteLevantamento?.let { agora.isAfter(it) } ?: false
+
+    val ativa get() = estado == PENDENTE || estado == AGUARDANDO_LEVANTAMENTO
 }

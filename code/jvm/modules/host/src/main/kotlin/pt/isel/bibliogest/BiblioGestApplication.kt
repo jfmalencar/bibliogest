@@ -4,11 +4,14 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
+import org.springframework.scheduling.annotation.EnableScheduling
 import pt.isel.bibliogest.comum.dominio.RegrasBiblioteca
 import java.time.Clock
 import java.time.ZoneId
 
+/** O agendamento liga o Temporizador da verificação de prazos. */
 @SpringBootApplication
+@EnableScheduling
 class BiblioGestApplication {
     /** Os serviços usam este relógio, para os testes poderem fixar a data. */
     @Bean

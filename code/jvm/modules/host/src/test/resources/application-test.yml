@@ -12,3 +12,8 @@ spring:
     password: bibliogest
   flyway:
     locations: classpath:db/migration,classpath:db/desenvolvimento
+
+bibliogest:
+  prazos:
+    # Os testes chamam o ServicoPrazos diretamente, com a data que precisam.
+    cron: "-"

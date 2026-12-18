@@ -7,6 +7,9 @@ const CHAVE = 'bibliogest.sessao-simulada';
 const procurar = (nomeUtilizador: string | null) =>
   contasSimuladas.find((conta) => conta.nomeUtilizador === nomeUtilizador?.toLowerCase());
 
+/** A conta com sessão iniciada no simulador; os outros simuladores usam-na como o backend usa a sessão. */
+export const contaSimuladaAtual = () => procurar(sessionStorage.getItem(CHAVE));
+
 export const sessaoMock: ServicoSessao = {
   obter: async () => ({ success: true, data: procurar(sessionStorage.getItem(CHAVE)) }),
   iniciar: async (nomeUtilizador, palavraPasse) => {

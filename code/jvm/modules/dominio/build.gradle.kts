@@ -11,6 +11,7 @@ dependencies {
     api("jakarta.persistence:jakarta.persistence-api")
     implementation("org.springframework:spring-context")
     implementation("org.springframework:spring-tx")
+    implementation("org.slf4j:slf4j-api")
 
     testImplementation(kotlin("test"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

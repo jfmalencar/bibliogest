@@ -21,6 +21,8 @@ export const PublicLayout = () => {
           <Link to='/' className='h4 mb-0 text-white text-decoration-none me-auto'>BiblioGest</Link>
           <nav className='d-flex flex-wrap gap-3' aria-label={t('menu.principal')}>
             <NavLink to='/' end className='text-white'>{t('menu.inicio')}</NavLink>
+            {sessao?.perfil === 'REQUISITANTE' &&
+              <NavLink to='/reservas' className='text-white'>{t('menu.reservas')}</NavLink>}
             {sessao && perfisGestao.includes(sessao.perfil) &&
               <NavLink to='/backoffice' className='text-white'>{t('menu.gestao')}</NavLink>}
           </nav>

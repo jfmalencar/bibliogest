@@ -1,5 +1,6 @@
 package pt.isel.bibliogest.testes
 
+import org.springframework.transaction.support.TransactionOperations
 import pt.isel.bibliogest.catalogo.dominio.CriteriosPesquisa
 import pt.isel.bibliogest.catalogo.dominio.DTOObraConsulta
 import pt.isel.bibliogest.catalogo.dominio.DTOPagina
@@ -22,10 +23,12 @@ import pt.isel.bibliogest.emprestimos.dominio.EstadoEmprestimo
 import pt.isel.bibliogest.emprestimos.dominio.IRepositorioEmprestimo
 import pt.isel.bibliogest.emprestimos.dominio.ServicoDevolucao
 import pt.isel.bibliogest.emprestimos.dominio.ServicoEmprestimo
+import pt.isel.bibliogest.prazos.dominio.ServicoPrazos
 import pt.isel.bibliogest.reservas.dominio.EstadoReserva
 import pt.isel.bibliogest.reservas.dominio.IRepositorioReserva
 import pt.isel.bibliogest.reservas.dominio.Reserva
 import pt.isel.bibliogest.reservas.dominio.ServicoAtribuicaoReserva
+import pt.isel.bibliogest.reservas.dominio.ServicoReserva
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -154,6 +157,31 @@ class Repositorios {
 
     val reservas =
         object : IRepositorioReserva {
+            override fun obterPorId(idReserva: Long) = reservasGuardadas.firstOrNull { it.id == idReserva }
+
+            override fun existeReservaAtiva(
+                idRequisitante: Long,
+                idObra: Long,
+            ) = reservasGuardadas.any { it.requisitante.id == idRequisitante && it.obra.id == idObra && it.ativa }
+
+            override fun posicaoNaFila(reserva: Reserva) =
+                reservasGuardadas.count {
+                    it.obra.id == reserva.obra.id &&
+                        it.estado == EstadoReserva.PENDENTE &&
+                        it.requisitante.estadoConta == EstadoConta.ATIVA &&
+                        compareValuesBy(it, reserva, { r -> r.dataReserva }, { r -> r.id }) <= 0
+                }
+
+            override fun listarAtivas(idRequisitante: Long) =
+                reservasGuardadas
+                    .filter { it.requisitante.id == idRequisitante && it.ativa }
+                    .sortedWith(compareBy({ it.dataReserva }, { it.id }))
+
+            override fun idsAguardandoComPrazoUltrapassado(agora: LocalDateTime) =
+                reservasGuardadas
+                    .filter { it.estado == EstadoReserva.AGUARDANDO_LEVANTAMENTO && it.prazoUltrapassadoEm(agora) }
+                    .map { it.id }
+
             override fun obterReservaAguardando(idExemplar: Long) =
                 reservasGuardadas.firstOrNull {
                     it.estado == EstadoReserva.AGUARDANDO_LEVANTAMENTO && it.exemplar?.id == idExemplar
@@ -178,6 +206,13 @@ class Repositorios {
 
     val emprestimos =
         object : IRepositorioEmprestimo {
+            override fun obterPorId(idEmprestimo: Long) = emprestimosGuardados.firstOrNull { it.id == idEmprestimo }
+
+            override fun idsAtivosComPrazoUltrapassado(hoje: LocalDate) =
+                emprestimosGuardados
+                    .filter { it.estado == EstadoEmprestimo.ATIVO && it.estaAtrasadoEm(hoje) }
+                    .map { it.id }
+
             override fun obterEmprestimoAtivo(idExemplar: Long) =
                 emprestimosGuardados.firstOrNull {
                     it.exemplar.id == idExemplar && it.estado != EstadoEmprestimo.CONCLUIDO
@@ -230,11 +265,17 @@ class Repositorios {
 
     fun servicoAtribuicao() = ServicoAtribuicaoReserva(obras, reservas, exemplares, regras, relogioFixo)
 
-    fun servicoEmprestimo() = ServicoEmprestimo(requisitantes, exemplares, reservas, emprestimos, regras, relogioFixo)
+    fun servicoEmprestimo() =
+        ServicoEmprestimo(requisitantes, obras, exemplares, reservas, emprestimos, regras, relogioFixo)
+
+    fun servicoReserva() = ServicoReserva(obras, exemplares, requisitantes, reservas, servicoAtribuicao(), relogioFixo)
+
+    fun servicoPrazos() =
+        ServicoPrazos(emprestimos, reservas, obras, servicoAtribuicao(), TransactionOperations.withoutTransaction())
 
     fun servicoCatalogacao() = ServicoCatalogacao(obras, exemplares, relogioFixo)
 
     fun servicoConsulta() = ServicoConsulta(obras, exemplares)
 
-    fun servicoDevolucao() = ServicoDevolucao(emprestimos, exemplares, servicoAtribuicao(), relogioFixo)
+    fun servicoDevolucao() = ServicoDevolucao(emprestimos, obras, exemplares, servicoAtribuicao(), relogioFixo)
 }

@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import pt.isel.bibliogest.catalogo.dominio.ExemplarInexistenteException
 import pt.isel.bibliogest.catalogo.dominio.IRepositorioExemplar
+import pt.isel.bibliogest.catalogo.dominio.IRepositorioObra
 import pt.isel.bibliogest.reservas.dominio.ServicoAtribuicaoReserva
 import java.time.Clock
 import java.time.LocalDateTime
@@ -12,6 +13,7 @@ import java.time.LocalDateTime
 @Service
 class ServicoDevolucao(
     private val emprestimos: IRepositorioEmprestimo,
+    private val obras: IRepositorioObra,
     private val exemplares: IRepositorioExemplar,
     private val atribuicao: ServicoAtribuicaoReserva,
     private val relogio: Clock,
@@ -30,6 +32,8 @@ class ServicoDevolucao(
                     SemEmprestimoAtivoException()
                 }
         val exemplar = emprestimo.exemplar
+        // A obra é bloqueada antes de qualquer alteração, como no UC01, UC03 e UC07 (ver ServicoEmprestimo).
+        obras.bloquear(exemplar.obra.id)
         val agora = LocalDateTime.now(relogio)
 
         // Cenário 3a: o atraso fica registado e a devolução prossegue.

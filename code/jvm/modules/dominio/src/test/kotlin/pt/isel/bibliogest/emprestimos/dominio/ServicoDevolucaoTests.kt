@@ -94,7 +94,7 @@ class ServicoDevolucaoTests {
         assertEquals(EstadoEmprestimo.CONCLUIDO, emprestimo.estado)
         assertEquals(EstadoReserva.PENDENTE, reserva.estado)
         assertNull(reserva.exemplar)
-        assertFalse(repositorios.registo.any { it.startsWith("bloquear obra") })
+        assertFalse(repositorios.registo.any { it.startsWith("ler fila") }, "o UC06 não é executado")
     }
 
     @Test
