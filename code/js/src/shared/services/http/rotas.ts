@@ -14,6 +14,10 @@ export const rotas = {
   reservasObra: (idObra: number) => `/api/obras/${idObra}/reservas`,
   reservas: '/api/reservas',
   codigosAutorizacao: '/api/codigos-autorizacao',
+  emprestimosAtivos: '/api/emprestimos/ativos',
+  historicoEmprestimos: '/api/emprestimos/historico',
+  exemplar: (idExemplar: number) => `/api/exemplares/${idExemplar}`,
+  estadoExemplar: (idExemplar: number) => `/api/exemplares/${idExemplar}/estado`,
   contas: '/api/contas',
   reserva: (idReserva: number) => `/api/reservas/${idReserva}`,
 } as const;

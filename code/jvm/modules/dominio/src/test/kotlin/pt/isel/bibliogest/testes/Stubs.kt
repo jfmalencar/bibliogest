@@ -1,11 +1,13 @@
 package pt.isel.bibliogest.testes
 
 import org.springframework.transaction.support.TransactionOperations
+import pt.isel.bibliogest.catalogo.dominio.AlteracaoEstadoExemplar
 import pt.isel.bibliogest.catalogo.dominio.CriteriosPesquisa
 import pt.isel.bibliogest.catalogo.dominio.DTOObraConsulta
 import pt.isel.bibliogest.catalogo.dominio.DTOPagina
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional
 import pt.isel.bibliogest.catalogo.dominio.Exemplar
+import pt.isel.bibliogest.catalogo.dominio.IRepositorioAlteracaoEstado
 import pt.isel.bibliogest.catalogo.dominio.IRepositorioExemplar
 import pt.isel.bibliogest.catalogo.dominio.IRepositorioObra
 import pt.isel.bibliogest.catalogo.dominio.Livro
@@ -13,14 +15,18 @@ import pt.isel.bibliogest.catalogo.dominio.ObraBibliografica
 import pt.isel.bibliogest.catalogo.dominio.Revista
 import pt.isel.bibliogest.catalogo.dominio.ServicoCatalogacao
 import pt.isel.bibliogest.catalogo.dominio.ServicoConsulta
+import pt.isel.bibliogest.catalogo.dominio.ServicoGestaoExemplares
 import pt.isel.bibliogest.catalogo.dominio.TipoObra
 import pt.isel.bibliogest.comum.dominio.RegrasBiblioteca
+import pt.isel.bibliogest.contas.dominio.Bibliotecario
 import pt.isel.bibliogest.contas.dominio.EstadoConta
+import pt.isel.bibliogest.contas.dominio.IRepositorioContas
 import pt.isel.bibliogest.contas.dominio.IRepositorioRequisitante
 import pt.isel.bibliogest.contas.dominio.Requisitante
 import pt.isel.bibliogest.emprestimos.dominio.Emprestimo
 import pt.isel.bibliogest.emprestimos.dominio.EstadoEmprestimo
 import pt.isel.bibliogest.emprestimos.dominio.IRepositorioEmprestimo
+import pt.isel.bibliogest.emprestimos.dominio.ServicoAreaPessoal
 import pt.isel.bibliogest.emprestimos.dominio.ServicoDevolucao
 import pt.isel.bibliogest.emprestimos.dominio.ServicoEmprestimo
 import pt.isel.bibliogest.prazos.dominio.ServicoPrazos
@@ -208,6 +214,25 @@ class Repositorios {
         object : IRepositorioEmprestimo {
             override fun obterPorId(idEmprestimo: Long) = emprestimosGuardados.firstOrNull { it.id == idEmprestimo }
 
+            override fun listarAtivos(idRequisitante: Long) =
+                emprestimosGuardados
+                    .filter { it.requisitante.id == idRequisitante && it.estado != EstadoEmprestimo.CONCLUIDO }
+                    .sortedWith(compareBy({ it.dataLimiteDevolucao }, { it.id }))
+
+            override fun historico(
+                idRequisitante: Long,
+                pagina: Int,
+                tamanho: Int,
+            ): DTOPagina<Emprestimo> {
+                val todos =
+                    emprestimosGuardados
+                        .filter { it.requisitante.id == idRequisitante && it.estado == EstadoEmprestimo.CONCLUIDO }
+                        .sortedWith(
+                            compareByDescending<Emprestimo> { it.dataDevolucaoEfetiva }.thenByDescending { it.id },
+                        )
+                return DTOPagina(todos.drop(pagina * tamanho).take(tamanho), pagina, tamanho, todos.size.toLong())
+            }
+
             override fun idsAtivosComPrazoUltrapassado(hoje: LocalDate) =
                 emprestimosGuardados
                     .filter { it.estado == EstadoEmprestimo.ATIVO && it.estaAtrasadoEm(hoje) }
@@ -272,6 +297,41 @@ class Repositorios {
 
     fun servicoPrazos() =
         ServicoPrazos(emprestimos, reservas, obras, servicoAtribuicao(), TransactionOperations.withoutTransaction())
+
+    val alteracoesGuardadas = mutableListOf<AlteracaoEstadoExemplar>()
+
+    val alteracoes =
+        object : IRepositorioAlteracaoEstado {
+            override fun listarPorExemplar(idExemplar: Long) =
+                alteracoesGuardadas.filter { it.exemplar.id == idExemplar }.sortedByDescending { it.data }
+
+            override fun guardar(alteracao: AlteracaoEstadoExemplar): AlteracaoEstadoExemplar {
+                alteracoesGuardadas += alteracao.comId()
+                registo += "registar alteração ${alteracao.estadoAnterior} -> ${alteracao.estadoNovo}"
+                return alteracao
+            }
+        }
+
+    /** O único bibliotecário destes testes. */
+    val bibliotecario = Bibliotecario("Bento Bibliotecário", "bibliotecario", "bento@exemplo.pt", "x", "F001").comId()
+
+    val contas =
+        object : IRepositorioContas {
+            override fun obterBibliotecario(idUtilizador: Long) = bibliotecario.takeIf { it.id == idUtilizador }
+
+            override fun existeNomeUtilizador(nomeUtilizador: String) = false
+
+            override fun existeEmail(email: String) = false
+
+            override fun proximoNumeroLeitor() = 1L
+
+            override fun guardar(requisitante: Requisitante) = requisitante
+        }
+
+    fun servicoGestaoExemplares(relogio: Clock = relogioFixo) =
+        ServicoGestaoExemplares(exemplares, obras, alteracoes, contas, servicoAtribuicao(), relogio)
+
+    fun servicoAreaPessoal() = ServicoAreaPessoal(emprestimos, relogioFixo)
 
     fun servicoCatalogacao() = ServicoCatalogacao(obras, exemplares, relogioFixo)
 

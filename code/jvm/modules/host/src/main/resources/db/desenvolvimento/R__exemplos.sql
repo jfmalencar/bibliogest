@@ -1,4 +1,4 @@
--- Obras, exemplares, empréstimos e reservas para experimentar o UC01, o UC02, o UC04, o UC05 e o UC06.
+-- Obras, exemplares, empréstimos e reservas para experimentar os casos de utilização do UC01 ao UC09.
 -- Numa base de dados nova, os exemplares ficam com os identificadores 1 a 10:
 --   1, 2  Os Maias                  disponíveis
 --   3     Memorial do Convento      emprestado à Rita, com o prazo ultrapassado; a Lia reservou a obra
@@ -101,4 +101,15 @@ begin
             values (obra, 'R-01', 'DISPONIVEL', 'BOM_ESTADO');
         end if;
     end loop;
+    -- UC08: o histórico da Rita, um devolvido a tempo e outro com atraso. A Lia não tem histórico (4a).
+    if not exists (select 1 from emprestimo where requisitante_id = rita and estado = 'CONCLUIDO') then
+        insert into emprestimo (exemplar_id, requisitante_id, data_emprestimo, data_limite_devolucao,
+                                estado, data_devolucao_efetiva)
+        select e.id, rita, current_date - 70, current_date - 55, 'CONCLUIDO', localtimestamp - interval '58 days'
+        from exemplar e join livro l on l.id = e.obra_id where l.isbn = '9789720049575' order by e.id limit 1;
+        insert into emprestimo (exemplar_id, requisitante_id, data_emprestimo, data_limite_devolucao,
+                                estado, data_devolucao_efetiva)
+        select e.id, rita, current_date - 40, current_date - 25, 'CONCLUIDO', localtimestamp - interval '21 days'
+        from exemplar e join livro l on l.id = e.obra_id where l.isbn = '9789722361453' order by e.id limit 1;
+    end if;
 end $$;

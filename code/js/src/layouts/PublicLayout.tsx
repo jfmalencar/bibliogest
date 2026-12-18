@@ -22,6 +22,8 @@ export const PublicLayout = () => {
           <nav className='d-flex flex-wrap gap-3' aria-label={t('menu.principal')}>
             <NavLink to='/' end className='text-white'>{t('menu.inicio')}</NavLink>
             {sessao?.perfil === 'REQUISITANTE' &&
+              <NavLink to='/emprestimos' className='text-white'>{t('menu.meus_emprestimos')}</NavLink>}
+            {sessao?.perfil === 'REQUISITANTE' &&
               <NavLink to='/reservas' className='text-white'>{t('menu.reservas')}</NavLink>}
             {sessao && perfisGestao.includes(sessao.perfil) &&
               <NavLink to='/backoffice' className='text-white'>{t('menu.gestao')}</NavLink>}

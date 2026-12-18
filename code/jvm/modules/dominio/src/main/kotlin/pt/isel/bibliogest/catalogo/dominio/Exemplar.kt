@@ -11,6 +11,7 @@ import jakarta.persistence.Version
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional.DISPONIVEL
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional.EMPRESTADO
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional.EM_MANUTENCAO
+import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional.PERDIDO
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional.RESERVADO
 import pt.isel.bibliogest.comum.dominio.exigirEstado
 
@@ -64,6 +65,36 @@ class Exemplar(
         exigir("ficar disponível", EMPRESTADO, RESERVADO, EM_MANUTENCAO)
         estadoOperacional = DISPONIVEL
     }
+
+    /** UC09. */
+    fun enviarParaManutencao() {
+        exigir("enviar para manutenção", DISPONIVEL)
+        estadoOperacional = EM_MANUTENCAO
+    }
+
+    /** UC09. Um exemplar emprestado regressa sempre pela devolução (UC09, cenário 4a). */
+    fun darComoPerdido() {
+        exigir("dar como perdido", DISPONIVEL, EM_MANUTENCAO)
+        estadoOperacional = PERDIDO
+    }
+
+    /**
+     * UC09, cenário 5a: a manutenção terminou e o exemplar está reparado. Fica ainda em manutenção até o
+     * UC06 decidir se vai para uma reserva ou fica disponível.
+     */
+    fun terminarManutencao() {
+        exigir("terminar a manutenção", EM_MANUTENCAO)
+        estadoConservacao = EstadoConservacao.BOM_ESTADO
+    }
+
+    /** Os estados que o Bibliotecário pode escolher no UC09, a partir do estado atual. */
+    val estadosPermitidosNaGestao: List<EstadoOperacional>
+        get() =
+            when (estadoOperacional) {
+                DISPONIVEL -> listOf(EM_MANUTENCAO, PERDIDO)
+                EM_MANUTENCAO -> listOf(DISPONIVEL, PERDIDO)
+                else -> emptyList()
+            }
 
     private fun exigir(
         operacao: String,

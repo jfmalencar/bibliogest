@@ -6,8 +6,15 @@ export const limiteEmprestimos = 5;
 export const prazoEmprestimoDias = 15;
 
 export type RequisitanteSimulado = { id: number; nome: string; numeroLeitor: string; suspensa: boolean };
-export type ExemplarSimulado = { id: number; obra: string; estado: EstadoOperacional };
-export type EmprestimoSimulado = { id: number; idExemplar: number; idRequisitante: number; diasAteLimite: number };
+export type ExemplarSimulado = { id: number; obra: string; estado: EstadoOperacional; danificado?: boolean };
+/** [diasDesdeDevolucao]: só nos empréstimos concluídos (UC08, histórico). */
+export type EmprestimoSimulado = {
+  id: number;
+  idExemplar: number;
+  idRequisitante: number;
+  diasAteLimite: number;
+  diasDesdeDevolucao?: number;
+};
 export type ReservaSimulada = {
   id: number;
   obra: string;
@@ -29,6 +36,18 @@ export const exemplaresIniciais = (): ExemplarSimulado[] => [
   { id: 4, obra: 'A Cidade e as Serras', estado: 'RESERVADO' },
   ...[5, 6, 7, 8, 9].map((id): ExemplarSimulado => ({ id, obra: 'Livro do Desassossego', estado: 'EMPRESTADO' })),
   { id: 10, obra: 'Livro do Desassossego', estado: 'DISPONIVEL' },
+  { id: 11, obra: 'Mensagem', estado: 'DISPONIVEL' },
+  { id: 12, obra: 'Mensagem', estado: 'DISPONIVEL' },
+  { id: 13, obra: 'Ensaio sobre a Cegueira', estado: 'EM_MANUTENCAO', danificado: true },
+  { id: 14, obra: 'Introdução à Programação em Kotlin', estado: 'DISPONIVEL' },
+  { id: 15, obra: 'Ciência & Futuro', estado: 'DISPONIVEL' },
+  { id: 16, obra: 'Ciência & Futuro', estado: 'DISPONIVEL' },
+];
+
+/** UC08: o histórico da Rita, um devolvido a tempo e outro com atraso. A Lia não tem histórico. */
+export const historicoInicial = (): EmprestimoSimulado[] => [
+  { id: 7, idExemplar: 1, idRequisitante: 1, diasAteLimite: -55, diasDesdeDevolucao: 58 },
+  { id: 8, idExemplar: 11, idRequisitante: 1, diasAteLimite: -25, diasDesdeDevolucao: 21 },
 ];
 
 export const emprestimosIniciais = (): EmprestimoSimulado[] => [

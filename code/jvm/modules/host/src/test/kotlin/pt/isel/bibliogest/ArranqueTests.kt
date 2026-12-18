@@ -53,6 +53,8 @@ class ArranqueTests
                     "exemplar",
                     "emprestimo",
                     "reserva",
+                    // UC09: o histórico das alterações de estado dos exemplares (não está no modelo de domínio).
+                    "alteracao_estado_exemplar",
                 ),
                 tabelas.toSet() - "flyway_schema_history",
             )
