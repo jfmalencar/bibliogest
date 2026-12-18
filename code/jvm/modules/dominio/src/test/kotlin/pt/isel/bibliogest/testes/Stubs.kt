@@ -1,0 +1,196 @@
+package pt.isel.bibliogest.testes
+
+import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional
+import pt.isel.bibliogest.catalogo.dominio.Exemplar
+import pt.isel.bibliogest.catalogo.dominio.IRepositorioExemplar
+import pt.isel.bibliogest.catalogo.dominio.IRepositorioObra
+import pt.isel.bibliogest.catalogo.dominio.Livro
+import pt.isel.bibliogest.catalogo.dominio.ObraBibliografica
+import pt.isel.bibliogest.comum.dominio.RegrasBiblioteca
+import pt.isel.bibliogest.contas.dominio.EstadoConta
+import pt.isel.bibliogest.contas.dominio.IRepositorioRequisitante
+import pt.isel.bibliogest.contas.dominio.Requisitante
+import pt.isel.bibliogest.emprestimos.dominio.Emprestimo
+import pt.isel.bibliogest.emprestimos.dominio.EstadoEmprestimo
+import pt.isel.bibliogest.emprestimos.dominio.IRepositorioEmprestimo
+import pt.isel.bibliogest.emprestimos.dominio.ServicoDevolucao
+import pt.isel.bibliogest.emprestimos.dominio.ServicoEmprestimo
+import pt.isel.bibliogest.reservas.dominio.EstadoReserva
+import pt.isel.bibliogest.reservas.dominio.IRepositorioReserva
+import pt.isel.bibliogest.reservas.dominio.Reserva
+import pt.isel.bibliogest.reservas.dominio.ServicoAtribuicaoReserva
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/** Segunda-feira, 4 de janeiro de 2027, às 10:00 em Lisboa. */
+val relogioFixo: Clock = Clock.fixed(Instant.parse("2027-01-04T10:00:00Z"), ZoneId.of("Europe/Lisbon"))
+val hoje: LocalDate = LocalDate.now(relogioFixo)
+val agora: LocalDateTime = LocalDateTime.now(relogioFixo)
+
+val regras = RegrasBiblioteca(prazoEmprestimoDias = 15, limiteEmprestimos = 5, prazoLevantamentoDias = 3)
+
+private var ultimoId = 0L
+
+/** Faz o papel da base de dados, que atribui o identificador ao guardar. */
+fun <T : Any> T.comId(): T {
+    var classe: Class<*>? = javaClass
+    while (classe != null) {
+        val campo = classe.declaredFields.firstOrNull { it.name == "id" }
+        if (campo != null) {
+            campo.isAccessible = true
+            if (campo.getLong(this) == 0L) campo.setLong(this, ++ultimoId)
+            return this
+        }
+        classe = classe.superclass
+    }
+    error("${javaClass.simpleName} não tem identificador")
+}
+
+private fun <T : Any> T.alterar(
+    nome: String,
+    valor: Any?,
+): T {
+    var classe: Class<*>? = javaClass
+    while (classe != null) {
+        classe.declaredFields.firstOrNull { it.name == nome }?.let {
+            it.isAccessible = true
+            it.set(this, valor)
+            return this
+        }
+        classe = classe.superclass
+    }
+    error("${javaClass.simpleName} não tem $nome")
+}
+
+fun novaObra(nome: String = "Os Maias"): ObraBibliografica =
+    Livro(nome, "Eça de Queirós", "Porto Editora", 2016, "Romance", isbn = "978972${ultimoId + 1}").comId()
+
+fun novoRequisitante(
+    nome: String = "Ana",
+    estado: EstadoConta = EstadoConta.ATIVA,
+): Requisitante =
+    Requisitante(nome, nome.lowercase(), "${nome.lowercase()}@exemplo.pt", "hash", "L${ultimoId + 1}")
+        .comId()
+        .alterar("estadoConta", estado)
+
+fun novoExemplar(
+    obra: ObraBibliografica = novaObra(),
+    estado: EstadoOperacional = EstadoOperacional.DISPONIVEL,
+): Exemplar = Exemplar(obra, "A1").comId().alterar("estadoOperacional", estado)
+
+fun Reserva.comEstado(
+    estado: EstadoReserva,
+    exemplar: Exemplar? = null,
+): Reserva = comId().alterar("estado", estado).alterar("exemplar", exemplar)
+
+fun Emprestimo.comEstado(estado: EstadoEmprestimo): Emprestimo = comId().alterar("estado", estado)
+
+/** Repositórios em memória (Arquitetura, secção 5.5: adaptadores), com dados partilhados entre si. */
+class Repositorios {
+    val requisitantesGuardados = mutableListOf<Requisitante>()
+    val exemplaresGuardados = mutableListOf<Exemplar>()
+    val reservasGuardadas = mutableListOf<Reserva>()
+    val emprestimosGuardados = mutableListOf<Emprestimo>()
+
+    /** Ordem pela qual os serviços pediram bloqueios e gravações, para verificar o protocolo de concorrência. */
+    val registo = mutableListOf<String>()
+
+    fun com(vararg objetos: Any) =
+        apply {
+            objetos.forEach {
+                when (it) {
+                    is Requisitante -> requisitantesGuardados += it
+                    is Exemplar -> exemplaresGuardados += it
+                    is Reserva -> reservasGuardadas += it
+                    is Emprestimo -> emprestimosGuardados += it
+                    else -> error("Tipo desconhecido")
+                }
+            }
+        }
+
+    val requisitantes =
+        object : IRepositorioRequisitante {
+            override fun obterPorId(idRequisitante: Long) =
+                requisitantesGuardados.firstOrNull { it.id == idRequisitante }
+
+            override fun obterPorNumeroLeitor(numeroLeitor: String) =
+                requisitantesGuardados.firstOrNull { it.numeroLeitor == numeroLeitor }
+
+            override fun bloquear(idRequisitante: Long): Boolean {
+                registo += "bloquear requisitante $idRequisitante"
+                return obterPorId(idRequisitante) != null
+            }
+        }
+
+    val obras =
+        object : IRepositorioObra {
+            override fun bloquear(idObra: Long) {
+                registo += "bloquear obra $idObra"
+            }
+        }
+
+    val exemplares =
+        object : IRepositorioExemplar {
+            override fun obterPorId(idExemplar: Long) = exemplaresGuardados.firstOrNull { it.id == idExemplar }
+
+            override fun guardar(exemplar: Exemplar): Exemplar {
+                if (exemplar !in exemplaresGuardados) exemplaresGuardados += exemplar.comId()
+                registo += "guardar exemplar ${exemplar.id}"
+                return exemplar
+            }
+        }
+
+    val reservas =
+        object : IRepositorioReserva {
+            override fun obterReservaAguardando(idExemplar: Long) =
+                reservasGuardadas.firstOrNull {
+                    it.estado == EstadoReserva.AGUARDANDO_LEVANTAMENTO && it.exemplar?.id == idExemplar
+                }
+
+            override fun obterReservaPendenteMaisAntiga(idObra: Long): Reserva? {
+                registo += "ler fila da obra $idObra"
+                return reservasGuardadas
+                    .filter {
+                        it.obra.id == idObra &&
+                            it.estado == EstadoReserva.PENDENTE &&
+                            it.requisitante.estadoConta == EstadoConta.ATIVA
+                    }.minWithOrNull(compareBy({ it.dataReserva }, { it.id }))
+            }
+
+            override fun guardar(reserva: Reserva): Reserva {
+                if (reserva !in reservasGuardadas) reservasGuardadas += reserva.comId()
+                registo += "guardar reserva ${reserva.id}"
+                return reserva
+            }
+        }
+
+    val emprestimos =
+        object : IRepositorioEmprestimo {
+            override fun obterEmprestimoAtivo(idExemplar: Long) =
+                emprestimosGuardados.firstOrNull {
+                    it.exemplar.id == idExemplar && it.estado != EstadoEmprestimo.CONCLUIDO
+                }
+
+            override fun contarEmprestimosAtivos(idRequisitante: Long): Int {
+                registo += "contar empréstimos de $idRequisitante"
+                return emprestimosGuardados.count {
+                    it.requisitante.id == idRequisitante && it.estado != EstadoEmprestimo.CONCLUIDO
+                }
+            }
+
+            override fun guardar(emprestimo: Emprestimo): Emprestimo {
+                if (emprestimo !in emprestimosGuardados) emprestimosGuardados += emprestimo.comId()
+                registo += "guardar empréstimo ${emprestimo.id}"
+                return emprestimo
+            }
+        }
+
+    fun servicoAtribuicao() = ServicoAtribuicaoReserva(obras, reservas, exemplares, regras, relogioFixo)
+
+    fun servicoEmprestimo() = ServicoEmprestimo(requisitantes, exemplares, reservas, emprestimos, regras, relogioFixo)
+
+    fun servicoDevolucao() = ServicoDevolucao(emprestimos, exemplares, servicoAtribuicao(), relogioFixo)
+}

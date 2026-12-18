@@ -8,6 +8,8 @@ dependencies {
 
     implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.5"))
     implementation("org.springframework:spring-web")
+    implementation("org.springframework:spring-tx")
+    implementation("org.slf4j:slf4j-api")
     implementation("org.springframework.security:spring-security-config")
     implementation("org.springframework.security:spring-security-web")
     compileOnly("jakarta.servlet:jakarta.servlet-api")

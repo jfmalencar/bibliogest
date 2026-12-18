@@ -80,6 +80,9 @@ Em desenvolvimento existem estas contas, todas com a palavra-passe `biblioteca`:
 | `suspenso` | Requisitante com a conta suspensa |
 | `bibliotecario` | Bibliotecário |
 | `gestor` | Gestor |
+| `limite` | Requisitante que já tem 5 empréstimos (o limite) |
+
+Os perfis `dev` e `test` criam também dez exemplares (identificadores 1 a 10) para experimentar os empréstimos e as devoluções: 1, 2 e 10 estão disponíveis, 3 está emprestado com atraso e a sua obra tem uma reserva, 4 está reservado para `requisitante` e 5 a 9 estão emprestados a `limite`.
 
 Para trabalhar só no frontend, com respostas simuladas, copie `.env.example` para `.env` antes de `npm run dev`.
 

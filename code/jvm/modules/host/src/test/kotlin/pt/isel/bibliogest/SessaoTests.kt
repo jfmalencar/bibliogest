@@ -118,9 +118,14 @@ class SessaoTests
 
         @Test
         fun `RS10 palavras-passe iguais ficam com valores guardados diferentes`() {
-            val valores = jdbc.queryForList("select palavra_passe_hash from utilizador", String::class.java)
+            // Só as contas com palavra-passe: as criadas pelos testes de empréstimos não a têm.
+            val valores =
+                jdbc.queryForList(
+                    "select palavra_passe_hash from utilizador where palavra_passe_hash like '$2%'",
+                    String::class.java,
+                )
 
-            assertTrue(valores.size >= 4)
+            assertTrue(valores.size >= 5)
             assertEquals(valores.size, valores.toSet().size)
             assertTrue(valores.none { "biblioteca" in it })
         }

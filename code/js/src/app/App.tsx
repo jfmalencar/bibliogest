@@ -9,6 +9,8 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { PaginaGestao } from '@/modules/backoffice/PaginaGestao';
 import { PaginaInicial } from '@/modules/catalogo/PaginaInicial';
 import { PaginaEntrar } from '@/modules/contas/PaginaEntrar';
+import { PaginaDevolucao } from '@/modules/emprestimos/PaginaDevolucao';
+import { PaginaEmprestimo } from '@/modules/emprestimos/PaginaEmprestimo';
 import { PaginaNaoEncontrada } from '@/shared/components/PaginaNaoEncontrada';
 import { RequerPerfil } from '@/shared/components/RequerPerfil';
 import { perfisGestao } from '@/shared/utils/perfil';
@@ -30,6 +32,8 @@ const router = createBrowserRouter([
     errorElement: <PaginaErro />,
     children: [
       { index: true, element: <PaginaGestao /> },
+      { path: 'emprestimos', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaEmprestimo /></RequerPerfil> },
+      { path: 'devolucoes', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaDevolucao /></RequerPerfil> },
       { path: '*', element: <PaginaNaoEncontrada /> },
     ],
   },

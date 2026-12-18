@@ -4,9 +4,12 @@ import { MenuSessao } from '@/shared/components/MenuSessao';
 import { ScrollToTop } from '@/shared/components/ScrollToTop';
 import { SeletorIdioma } from '@/shared/components/SeletorIdioma';
 import { useI18n } from '@/shared/hooks/useI18n';
+import { useSessao } from '@/shared/hooks/useSessao';
 
 export const BackofficeLayout = () => {
   const { t } = useI18n();
+  const { sessao } = useSessao();
+  const balcao = sessao?.perfil === 'BIBLIOTECARIO';
 
   return (
     <div className='d-lg-flex'>
@@ -15,6 +18,8 @@ export const BackofficeLayout = () => {
         <Link to='/backoffice' className='h4 mb-0 text-white text-decoration-none'>BiblioGest</Link>
         <nav className='d-flex flex-column gap-2' aria-label={t('menu.principal')}>
           <NavLink to='/backoffice' end className='text-white'>{t('menu.inicio')}</NavLink>
+          {balcao && <NavLink to='/backoffice/emprestimos' className='text-white'>{t('menu.emprestimos')}</NavLink>}
+          {balcao && <NavLink to='/backoffice/devolucoes' className='text-white'>{t('menu.devolucoes')}</NavLink>}
         </nav>
         <div className='mt-lg-auto d-flex flex-column gap-3 align-items-start'>
           <MenuSessao />
