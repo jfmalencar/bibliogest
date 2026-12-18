@@ -58,6 +58,8 @@ class ConfiguracaoSeguranca {
                 it.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/estado").permitAll()
                 it.requestMatchers("/api/sessao").permitAll()
+                // UC11: a conta cria-se sem sessão; o código de autorização é a proteção (RS13).
+                it.requestMatchers(HttpMethod.POST, "/api/contas").permitAll()
                 // UC05: o catálogo é público.
                 it.requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/**").permitAll()
                 it.requestMatchers("/api/**").authenticated()

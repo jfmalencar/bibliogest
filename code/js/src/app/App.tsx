@@ -11,7 +11,9 @@ import { PaginaCatalogacao } from '@/modules/catalogo/PaginaCatalogacao';
 import { PaginaFichaObra } from '@/modules/catalogo/PaginaFichaObra';
 import { PaginaInicial } from '@/modules/catalogo/PaginaInicial';
 import { PaginaReservas } from '@/modules/reservas/PaginaReservas';
+import { PaginaCodigos } from '@/modules/contas/PaginaCodigos';
 import { PaginaEntrar } from '@/modules/contas/PaginaEntrar';
+import { PaginaRegistar } from '@/modules/contas/PaginaRegistar';
 import { PaginaDevolucao } from '@/modules/emprestimos/PaginaDevolucao';
 import { PaginaEmprestimo } from '@/modules/emprestimos/PaginaEmprestimo';
 import { PaginaNaoEncontrada } from '@/shared/components/PaginaNaoEncontrada';
@@ -27,6 +29,7 @@ const router = createBrowserRouter([
       { index: true, element: <PaginaInicial /> },
       { path: 'catalogo/:idObra', element: <PaginaFichaObra /> },
       { path: 'entrar', element: <PaginaEntrar /> },
+      { path: 'registar', element: <PaginaRegistar /> },
       { path: 'reservas', element: <RequerPerfil perfis={['REQUISITANTE']}><PaginaReservas /></RequerPerfil> },
       { path: '*', element: <PaginaNaoEncontrada /> },
     ],
@@ -38,6 +41,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <PaginaGestao /> },
       { path: 'emprestimos', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaEmprestimo /></RequerPerfil> },
+      { path: 'codigos', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaCodigos /></RequerPerfil> },
       { path: 'catalogacao', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaCatalogacao /></RequerPerfil> },
       { path: 'devolucoes', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaDevolucao /></RequerPerfil> },
       { path: '*', element: <PaginaNaoEncontrada /> },

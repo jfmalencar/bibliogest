@@ -26,7 +26,7 @@ class TratadorExcecoes {
                 Categoria.CONFLITO -> HttpStatus.CONFLICT
                 Categoria.REGRA_NAO_CUMPRIDA -> HttpStatus.UNPROCESSABLE_ENTITY
             }
-        return ResponseEntity.status(estado).body(DTOErro(e.codigo, e.message ?: e.codigo))
+        return ResponseEntity.status(estado).body(DTOErro(e.codigo, e.message ?: e.codigo, e.campos))
     }
 
     /**

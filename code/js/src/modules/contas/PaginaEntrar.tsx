@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 
 import { Alert } from '@/shared/components/Alert';
 import { useI18n } from '@/shared/hooks/useI18n';
@@ -9,7 +9,8 @@ import { paginaInicialDe } from '@/shared/utils/perfil';
 export const PaginaEntrar = () => {
   const { sessao, iniciar } = useSessao();
   const { t } = useI18n();
-  const origem = (useLocation().state as { origem?: string } | null)?.origem;
+  const estado = useLocation().state as { origem?: string; nomeUtilizador?: string } | null;
+  const origem = estado?.origem;
   const campoPalavraPasse = useRef<HTMLInputElement>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aEnviar, setAEnviar] = useState(false);
@@ -40,7 +41,8 @@ export const PaginaEntrar = () => {
           name='nomeUtilizador'
           autoComplete='username'
           autoCapitalize='none'
-          autoFocus
+          defaultValue={estado?.nomeUtilizador}
+          autoFocus={!estado?.nomeUtilizador}
           required
         />
       </div>
@@ -53,11 +55,13 @@ export const PaginaEntrar = () => {
           name='palavraPasse'
           type='password'
           autoComplete='current-password'
+          autoFocus={!!estado?.nomeUtilizador}
           required
         />
       </div>
       {erro && <div className='mb-3'><Alert variant='danger'>{t(erro)}</Alert></div>}
       <button type='submit' className='btn btn-dark w-100' disabled={aEnviar}>{t('sessao.entrar')}</button>
+      <p className='mt-3 small'>{t('registo.sem_conta')} <Link to='/registar'>{t('registo.criar_conta')}</Link></p>
     </form>
   );
 };

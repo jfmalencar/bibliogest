@@ -24,3 +24,9 @@ on conflict do nothing;
 insert into gestor (id, cargo)
 select id, 'Direção' from utilizador where nome_utilizador = 'gestor'
 on conflict do nothing;
+
+-- A sequência dos números de leitor continua depois das contas de exemplo (UC11).
+select setval('numero_leitor_seq',
+              greatest(1, (select max(substring(numero_leitor from 2)::bigint)
+                           from requisitante where numero_leitor ~ '^L[0-9]{6}$')),
+              true);

@@ -1,19 +1,21 @@
-export type ErroApi = { codigo: string; estado: number };
+/** [campos]: os campos do formulário a que a recusa diz respeito, quando o servidor os indica. */
+export type ErroApi = { codigo: string; estado: number; campos?: string[] };
 
 export type ApiResult<T> =
   | { success: true; data: T }
   | { success: false; erro: ErroApi };
 
-const lerCodigo = async (resposta: Response): Promise<string> => {
+const lerErro = async (resposta: Response): Promise<ErroApi> => {
   try {
     const corpo: unknown = await resposta.json();
     if (corpo && typeof corpo === 'object' && 'codigo' in corpo && typeof corpo.codigo === 'string') {
-      return corpo.codigo;
+      const campos = 'campos' in corpo && Array.isArray(corpo.campos) ? corpo.campos.map(String) : undefined;
+      return { codigo: corpo.codigo, estado: resposta.status, campos };
     }
   } catch {
     // A resposta não é JSON, por exemplo um erro do proxy.
   }
-  return 'ERRO_DESCONHECIDO';
+  return { codigo: 'ERRO_DESCONHECIDO', estado: resposta.status };
 };
 
 // O servidor envia o token num cookie e espera recebê-lo de volta num cabeçalho.
@@ -34,7 +36,7 @@ async function pedido<T>(metodo: string, url: string, corpo?: unknown): Promise<
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     });
     if (!resposta.ok) {
-      return { success: false, erro: { codigo: await lerCodigo(resposta), estado: resposta.status } };
+      return { success: false, erro: await lerErro(resposta) };
     }
     const texto = await resposta.text();
     return { success: true, data: (texto ? JSON.parse(texto) : undefined) as T };

@@ -12,11 +12,15 @@ enum class Categoria {
     REGRA_NAO_CUMPRIDA,
 }
 
-/** Recusa de uma operação por uma regra de negócio. O [codigo] identifica o motivo e o frontend traduz-o. */
+/**
+ * Recusa de uma operação por uma regra de negócio. O [codigo] identifica o motivo e o frontend traduz-o.
+ * Quando a recusa diz respeito a campos de um formulário, [campos] diz quais (UC11, cenários 4a e 4b).
+ */
 abstract class RegraNegocioException(
     val codigo: String,
     val categoria: Categoria,
     mensagem: String,
+    val campos: List<String> = emptyList(),
 ) : RuntimeException(mensagem)
 
 /** Alteração de estado que o modelo de dinâmica não permite (Arquitetura, capítulo 3). */
