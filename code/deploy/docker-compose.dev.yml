@@ -1,0 +1,7 @@
+# Só para experimentar a aplicação no próprio computador, com as contas e as obras de exemplo.
+# NUNCA usar numa implantação real: o perfil dev cria contas com a palavra-passe conhecida "biblioteca".
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: dev

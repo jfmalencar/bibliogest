@@ -103,6 +103,14 @@ docker compose up -d --build
 
 A aplicação fica em `https://localhost`. Na primeira vez é criado um certificado autoassinado, por isso o navegador mostra um aviso.
 
+Para experimentar a implantação no próprio computador com as contas e as obras de exemplo, junte o ficheiro `docker-compose.dev.yml`, que liga o perfil `dev` no backend:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+```
+
+Não o use numa implantação real: as contas de exemplo têm a palavra-passe `biblioteca`. Os dados ficam no volume da base de dados, por isso, antes de uma implantação a sério, apague-o com `docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v`.
+
 A instalação começa sem contas. Para criar a de um bibliotecário ou de um gestor:
 
 ```bash
