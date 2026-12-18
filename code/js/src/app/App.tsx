@@ -7,6 +7,8 @@ import { BackofficeLayout } from '@/layouts/BackofficeLayout';
 import { PaginaErro } from '@/layouts/PaginaErro';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { PaginaGestao } from '@/modules/backoffice/PaginaGestao';
+import { PaginaCatalogacao } from '@/modules/catalogo/PaginaCatalogacao';
+import { PaginaFichaObra } from '@/modules/catalogo/PaginaFichaObra';
 import { PaginaInicial } from '@/modules/catalogo/PaginaInicial';
 import { PaginaEntrar } from '@/modules/contas/PaginaEntrar';
 import { PaginaDevolucao } from '@/modules/emprestimos/PaginaDevolucao';
@@ -22,6 +24,7 @@ const router = createBrowserRouter([
     errorElement: <PaginaErro />,
     children: [
       { index: true, element: <PaginaInicial /> },
+      { path: 'catalogo/:idObra', element: <PaginaFichaObra /> },
       { path: 'entrar', element: <PaginaEntrar /> },
       { path: '*', element: <PaginaNaoEncontrada /> },
     ],
@@ -33,6 +36,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <PaginaGestao /> },
       { path: 'emprestimos', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaEmprestimo /></RequerPerfil> },
+      { path: 'catalogacao', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaCatalogacao /></RequerPerfil> },
       { path: 'devolucoes', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaDevolucao /></RequerPerfil> },
       { path: '*', element: <PaginaNaoEncontrada /> },
     ],

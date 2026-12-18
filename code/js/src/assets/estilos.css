@@ -31,3 +31,6 @@ body {
 dialog::backdrop {
   background: rgba(0, 0, 0, 0.45);
 }
+.min-w-0 {
+  min-width: 0;
+}

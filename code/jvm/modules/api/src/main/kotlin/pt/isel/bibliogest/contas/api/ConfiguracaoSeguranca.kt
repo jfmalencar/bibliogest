@@ -58,6 +58,8 @@ class ConfiguracaoSeguranca {
                 it.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/estado").permitAll()
                 it.requestMatchers("/api/sessao").permitAll()
+                // UC05: o catálogo é público.
+                it.requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/**").permitAll()
                 it.requestMatchers("/api/**").authenticated()
                 it.anyRequest().denyAll()
             }.csrf {

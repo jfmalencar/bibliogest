@@ -20,6 +20,7 @@ export const BackofficeLayout = () => {
           <NavLink to='/backoffice' end className='text-white'>{t('menu.inicio')}</NavLink>
           {balcao && <NavLink to='/backoffice/emprestimos' className='text-white'>{t('menu.emprestimos')}</NavLink>}
           {balcao && <NavLink to='/backoffice/devolucoes' className='text-white'>{t('menu.devolucoes')}</NavLink>}
+          {balcao && <NavLink to='/backoffice/catalogacao' className='text-white'>{t('menu.catalogacao')}</NavLink>}
         </nav>
         <div className='mt-lg-auto d-flex flex-column gap-3 align-items-start'>
           <MenuSessao />

@@ -1,11 +1,18 @@
 package pt.isel.bibliogest.testes
 
+import pt.isel.bibliogest.catalogo.dominio.CriteriosPesquisa
+import pt.isel.bibliogest.catalogo.dominio.DTOObraConsulta
+import pt.isel.bibliogest.catalogo.dominio.DTOPagina
 import pt.isel.bibliogest.catalogo.dominio.EstadoOperacional
 import pt.isel.bibliogest.catalogo.dominio.Exemplar
 import pt.isel.bibliogest.catalogo.dominio.IRepositorioExemplar
 import pt.isel.bibliogest.catalogo.dominio.IRepositorioObra
 import pt.isel.bibliogest.catalogo.dominio.Livro
 import pt.isel.bibliogest.catalogo.dominio.ObraBibliografica
+import pt.isel.bibliogest.catalogo.dominio.Revista
+import pt.isel.bibliogest.catalogo.dominio.ServicoCatalogacao
+import pt.isel.bibliogest.catalogo.dominio.ServicoConsulta
+import pt.isel.bibliogest.catalogo.dominio.TipoObra
 import pt.isel.bibliogest.comum.dominio.RegrasBiblioteca
 import pt.isel.bibliogest.contas.dominio.EstadoConta
 import pt.isel.bibliogest.contas.dominio.IRepositorioRequisitante
@@ -91,6 +98,7 @@ fun Emprestimo.comEstado(estado: EstadoEmprestimo): Emprestimo = comId().alterar
 /** Repositórios em memória (Arquitetura, secção 5.5: adaptadores), com dados partilhados entre si. */
 class Repositorios {
     val requisitantesGuardados = mutableListOf<Requisitante>()
+    val obrasGuardadas = mutableListOf<ObraBibliografica>()
     val exemplaresGuardados = mutableListOf<Exemplar>()
     val reservasGuardadas = mutableListOf<Reserva>()
     val emprestimosGuardados = mutableListOf<Emprestimo>()
@@ -103,6 +111,7 @@ class Repositorios {
             objetos.forEach {
                 when (it) {
                     is Requisitante -> requisitantesGuardados += it
+                    is ObraBibliografica -> obrasGuardadas += it
                     is Exemplar -> exemplaresGuardados += it
                     is Reserva -> reservasGuardadas += it
                     is Emprestimo -> emprestimosGuardados += it
@@ -125,12 +134,7 @@ class Repositorios {
             }
         }
 
-    val obras =
-        object : IRepositorioObra {
-            override fun bloquear(idObra: Long) {
-                registo += "bloquear obra $idObra"
-            }
-        }
+    val obras = ObrasEmMemoria()
 
     val exemplares =
         object : IRepositorioExemplar {
@@ -141,6 +145,11 @@ class Repositorios {
                 registo += "guardar exemplar ${exemplar.id}"
                 return exemplar
             }
+
+            override fun listarPorObra(idObra: Long) = exemplaresGuardados.filter { it.obra.id == idObra }
+
+            override fun existeExemplarDisponivel(idObra: Long) =
+                exemplaresGuardados.any { it.obra.id == idObra && it.estadoOperacional == EstadoOperacional.DISPONIVEL }
         }
 
     val reservas =
@@ -188,9 +197,44 @@ class Repositorios {
             }
         }
 
+    inner class ObrasEmMemoria : IRepositorioObra {
+        /** Os últimos critérios recebidos, para verificar o que o serviço pediu. */
+        var criterios: CriteriosPesquisa? = null
+
+        override fun bloquear(idObra: Long) {
+            registo += "bloquear obra $idObra"
+        }
+
+        override fun obterPorId(idObra: Long) = obrasGuardadas.firstOrNull { it.id == idObra }
+
+        override fun procurarPorCodigo(
+            tipo: TipoObra,
+            codigo: String,
+        ) = obrasGuardadas
+            .filter { it.tipo == tipo && it.codigo == codigo }
+            .sortedWith(compareBy({ (it as? Revista)?.volume }, { (it as? Revista)?.numero }))
+
+        override fun guardar(obra: ObraBibliografica): ObraBibliografica {
+            if (obra !in obrasGuardadas) obrasGuardadas += obra.comId()
+            registo += "guardar obra ${obra.id}"
+            return obra
+        }
+
+        override fun procurarObras(criterios: CriteriosPesquisa): DTOPagina<DTOObraConsulta> {
+            this.criterios = criterios
+            return DTOPagina(emptyList(), criterios.pagina, criterios.tamanho, 0)
+        }
+
+        override fun categorias() = obrasGuardadas.map { it.categoria }.distinct().sorted()
+    }
+
     fun servicoAtribuicao() = ServicoAtribuicaoReserva(obras, reservas, exemplares, regras, relogioFixo)
 
     fun servicoEmprestimo() = ServicoEmprestimo(requisitantes, exemplares, reservas, emprestimos, regras, relogioFixo)
+
+    fun servicoCatalogacao() = ServicoCatalogacao(obras, exemplares, relogioFixo)
+
+    fun servicoConsulta() = ServicoConsulta(obras, exemplares)
 
     fun servicoDevolucao() = ServicoDevolucao(emprestimos, exemplares, servicoAtribuicao(), relogioFixo)
 }

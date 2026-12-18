@@ -21,6 +21,11 @@ abstract class ObraBibliografica(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long = 0
+
+    abstract val tipo: TipoObra
+
+    /** ISBN dos livros ou ISSN das revistas, sem hífenes. */
+    abstract val codigo: String
 }
 
 @Entity
@@ -33,8 +38,12 @@ class Livro(
     val isbn: String,
     val edicao: String? = null,
     capa: String? = null,
-) : ObraBibliografica(nomeObra, autor, editora, anoPublicacao, categoria, capa)
+) : ObraBibliografica(nomeObra, autor, editora, anoPublicacao, categoria, capa) {
+    override val tipo get() = TipoObra.LIVRO
+    override val codigo get() = isbn
+}
 
+/** Cada número de uma revista é uma obra; os números da mesma revista partilham o ISSN. */
 @Entity
 class Revista(
     nomeObra: String,
@@ -46,4 +55,9 @@ class Revista(
     val volume: Int,
     val numero: Int,
     capa: String? = null,
-) : ObraBibliografica(nomeObra, autor, editora, anoPublicacao, categoria, capa)
+) : ObraBibliografica(nomeObra, autor, editora, anoPublicacao, categoria, capa) {
+    override val tipo get() = TipoObra.REVISTA
+    override val codigo get() = issn
+}
+
+enum class TipoObra { LIVRO, REVISTA }
