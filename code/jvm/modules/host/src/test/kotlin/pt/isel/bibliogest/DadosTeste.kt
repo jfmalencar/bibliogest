@@ -23,12 +23,16 @@ class DadosTeste(
         vararg valores: Any?,
     ): Long = jdbc.queryForObject("$sql returning id", Long::class.java, *valores)!!
 
-    fun obra(nome: String = "Obra de teste"): Long {
+    fun obra(
+        nome: String = "Obra de teste",
+        categoria: String = "Teste",
+    ): Long {
         val obra =
             inserir(
                 "insert into obra_bibliografica (nome_obra, autor, editora, ano_publicacao, categoria) " +
-                    "values (?, 'Autor', 'Editora', 2020, 'Teste')",
+                    "values (?, 'Autor', 'Editora', 2020, ?)",
                 nome,
+                categoria,
             )
         jdbc.update("insert into livro (id, isbn) values (?, ?)", obra, unico().take(13))
         return obra

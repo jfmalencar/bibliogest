@@ -12,6 +12,7 @@ import { PaginaFichaObra } from '@/modules/catalogo/PaginaFichaObra';
 import { PaginaExemplares } from '@/modules/catalogo/PaginaExemplares';
 import { PaginaInicial } from '@/modules/catalogo/PaginaInicial';
 import { PaginaMeusEmprestimos } from '@/modules/emprestimos/PaginaMeusEmprestimos';
+import { PaginaRelatorios } from '@/modules/relatorios/PaginaRelatorios';
 import { PaginaReservas } from '@/modules/reservas/PaginaReservas';
 import { PaginaCodigos } from '@/modules/contas/PaginaCodigos';
 import { PaginaEntrar } from '@/modules/contas/PaginaEntrar';
@@ -44,6 +45,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <PaginaGestao /> },
       { path: 'emprestimos', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaEmprestimo /></RequerPerfil> },
+      { path: 'relatorios', element: <RequerPerfil perfis={['GESTOR']}><PaginaRelatorios /></RequerPerfil> },
       { path: 'exemplares', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaExemplares /></RequerPerfil> },
       { path: 'codigos', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaCodigos /></RequerPerfil> },
       { path: 'catalogacao', element: <RequerPerfil perfis={['BIBLIOTECARIO']}><PaginaCatalogacao /></RequerPerfil> },

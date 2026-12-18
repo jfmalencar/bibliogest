@@ -34,3 +34,105 @@ dialog::backdrop {
 .min-w-0 {
   min-width: 0;
 }
+
+/* Gráfico de barras dos relatórios (UC10): marcas finas, a ponta dos dados arredondada, eixos discretos. */
+.grafico-linha {
+  display: grid;
+  grid-template-columns: minmax(6rem, 35%) 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.grafico-rotulo {
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.grafico-pista {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  border-left: 1px solid #adb5bd;
+  min-height: 24px;
+}
+
+.grafico-barra {
+  display: block;
+  height: 16px;
+  min-width: 0;
+  background-color: var(--bg-verde);
+  border-radius: 0 4px 4px 0;
+}
+
+.grafico-valor {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grafico-dica {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px);
+  z-index: 1;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  color: #fff;
+  background-color: #212529;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.grafico-linha:hover .grafico-dica {
+  display: block;
+}
+
+.tabela-relatorio th {
+  vertical-align: bottom;
+}
+
+/* Num telemóvel, as quatro a sete colunas dos relatórios cabem com letra mais pequena. */
+@media (max-width: 575.98px) {
+  .tabela-relatorio {
+    font-size: 0.8125rem;
+  }
+}
+
+.indicador {
+  min-width: 9rem;
+}
+
+.so-impressao {
+  display: none;
+}
+
+/* UC10: «Exportar PDF» imprime esta versão, só com o relatório. */
+@media print {
+  .menu-lateral,
+  .nao-imprimir,
+  header {
+    display: none !important;
+  }
+
+  .so-impressao {
+    display: block;
+  }
+
+  .grafico-barra {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  main,
+  .container,
+  .container-fluid {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+}
