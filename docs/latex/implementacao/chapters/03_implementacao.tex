@@ -39,7 +39,7 @@ UC13 -- Emitir Código de Autorização & \cod{ServicoRegisto} & \nolinkurl{POST
 \end{longtable}
 }
 
-Os UC01 a UC06 têm realização no modelo de interação da Arquitetura. Os UC07 a UC13 não têm: a Arquitetura identifica os subsistemas a que pertencem, mas não os realiza. As suas operações foram desenhadas durante a implementação, com a mesma estrutura dos restantes (Secção~\ref{sec:diferencas}).
+Os UC01 a UC06 têm realização no modelo de interação da Arquitetura. Os UC07 a UC13 não têm diagrama de sequência na Arquitetura, que identifica os subsistemas a que pertencem e atribui o UC07 ao mecanismo de Reservas, sem o realizar. As suas operações foram desenhadas durante a implementação, com a mesma estrutura dos restantes (Secção~\ref{sec:diferencas}).
 
 \section{Implementação estrutural} \label{sec:implementacao-estrutural}
 
@@ -176,7 +176,7 @@ A especificação de requisitos deixa alguns valores e regras à biblioteca. Par
   \item \textbf{Contas de bibliotecário e de gestor:} são criadas por um script SQL. Nenhum caso de utilização trata da sua criação.
   \item \textbf{UC04:} a capa de uma obra é um endereço de imagem, com uma imagem por omissão. ISBN-10, ISBN-13 e ISSN são validados pelo dígito de controlo.
   \item \textbf{UC11:} a palavra-passe tem entre 8 e 64 caracteres, e o número de leitor é a letra L seguida de 6 algarismos sequenciais. Depois do registo, o leitor tem de entrar com as suas credenciais. As verificações seguem a ordem dados (4b), código (4c) e credenciais em uso (4a), para que quem não tem código não consiga saber que contas existem (RS12).
-  \item \textbf{UC13:} o código de autorização tem 8 caracteres, sem os que se confundem entre si (0, O, 1, I e L), é gerado com \cod{SecureRandom} e é válido durante 7 dias. A expiração é verificada pela data quando o código é usado.
+  \item \textbf{UC13:} o código de autorização tem 8 caracteres, sem os que se confundem entre si (0, O, 1, I e L), é gerado com \cod{SecureRandom} e é válido durante 7 dias. A expiração é verificada pela data quando o código é usado, e o código não passa ao estado \cod{EXPIRADO}, ao contrário do que indica o modelo de domínio dos Requisitos.
   \item \textbf{UC08:} o histórico mostra todos os empréstimos concluídos, por páginas.
   \item \textbf{UC09:} ao terminar a manutenção, o exemplar fica em bom estado e o UC06 decide se vai para uma reserva ou fica disponível. Perdido é um estado final.
   \item \textbf{UC10:} a taxa de rotação é o número de empréstimos do período a dividir pelos exemplares do acervo, sem contar os perdidos, global e por categoria. As reservas não satisfeitas são as expiradas e as canceladas. O ano letivo começa a 1 de setembro. Os relatórios exportam-se em CSV, gerado no servidor, e em PDF, pela impressão do navegador.
@@ -238,7 +238,7 @@ A implementação segue a arquitetura lógica e a detalhada. As diferenças est�
 8 & No UC05, a disponibilidade das obras vem na mesma consulta da pesquisa, e não obra a obra. Há filtros por categoria e por disponibilidade, e a pesquisa devolve uma página com o total & RS05: uma consulta por página em vez de uma por obra \\ \hline
 9 & No UC03 e no UC07, a posição na fila de espera é calculada e não guardada. Há uma operação \nolinkurl{GET /api/reservas}, ponto de partida do UC07 & Guardar a posição obrigava a renumerar a fila em cada cancelamento. A lista de reservas não estava nas operações da API \\ \hline
 10 & Na verificação de prazos, cada empréstimo e cada reserva é tratado numa transação própria & Uma falha num registo, por exemplo por uma devolução em simultâneo, não anula os outros \\ \hline
-11 & Os UC07 a UC13 não têm realização na Arquitetura. As suas operações, DTOs e serviços foram desenhados na implementação; a entidade \cod{AlteracaoEstadoExemplar} (histórico do UC09) e a interface \cod{ICodificadorPalavraPasse} não estão no modelo & A Arquitetura realizou os casos de utilização do tema principal. Os restantes seguem a mesma estrutura de camadas e o mesmo padrão de classes \\ \hline
+11 & Os UC07 a UC13 não têm diagrama de sequência na Arquitetura (o UC07 está atribuído ao mecanismo de Reservas, sem realização). As suas operações, DTOs e serviços foram desenhados na implementação; a entidade \cod{AlteracaoEstadoExemplar} (histórico do UC09) e a interface \cod{ICodificadorPalavraPasse} não estão no modelo & A Arquitetura realizou os casos de utilização do tema principal. Os restantes seguem a mesma estrutura de camadas e o mesmo padrão de classes \\ \hline
 12 & O esquema da base de dados é criado por migrações Flyway, que a Arquitetura não refere & Os índices únicos parciais, a pesquisa sem acentos e as restrições \cod{check} não podem ser gerados a partir das entidades JPA \\ \hline
 \end{longtable}
 }
@@ -253,7 +253,7 @@ Os testes seguem a arquitetura de teste da Arquitetura (Figura~5.2 desse documen
   \item os dados de teste. Nos testes de integração, \cod{DadosTeste.kt} cria as obras, os exemplares, os requisitantes, os empréstimos e as reservas de que cada teste precisa; no simulador, os dados estão nos ficheiros \cod{*.fixtures.ts}.
 \end{itemize}
 
-Há testes nos três níveis da disciplina. Os 103 testes de unidade, em 14 ficheiros, verificam os serviços e as entidades do domínio com os \textit{stubs}. Na integração, 79 testes em 9 ficheiros fazem pedidos HTTP à aplicação completa, com uma base de dados PostgreSQL de testes. Os de sistema, na perspetiva do utilizador, usam o Playwright: 178 execuções em três configurações (Chromium, Firefox e o telemóvel Pixel 5).
+Há testes nos três níveis da disciplina. Os 103 testes de unidade, em 14 ficheiros, verificam os serviços e as entidades do domínio com os \textit{stubs}. Na integração, 79 testes em 9 ficheiros fazem pedidos HTTP à aplicação completa, com uma base de dados PostgreSQL de testes. Os de sistema, na perspetiva do utilizador, usam o Playwright: 89 testes em 11 ficheiros, com 267 execuções em três configurações (Chromium, Firefox e o telemóvel Pixel 5).
 
 Os casos de teste são de caixa fechada e partem dos cenários dos casos de utilização. O nome de cada teste começa pelo identificador do cenário que verifica, por exemplo \enquote{UC01 5b limite de empréstimos atingido}. Há também testes de exceções, para cada recusa, e de transição de estado, que confirmam que as transições fora dos diagramas são recusadas. Nos de concorrência, dois a cinco pedidos simultâneos incidem sobre os mesmos dados, e só um pode ter efeito.
 
