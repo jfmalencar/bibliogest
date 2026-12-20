@@ -6,7 +6,7 @@ Projeto individual da unidade curricular de Engenharia de Software do Mestrado e
 
 ## Estado
 
-A visão, os requisitos e a arquitetura estão documentados. Está implementado o início de sessão com os três perfis (UC12). O próximo objetivo é o mecanismo de Empréstimos (UC01, UC02 e UC06), com testes.
+Os 13 casos de utilização (UC01 a UC13) estão implementados e testados. A visão, os requisitos, a arquitetura e a implementação estão documentados; o documento de Implementação detalha o UC01, o UC02 e o UC06. O protótipo corre no ambiente de desenvolvimento e não está implantado em produção.
 
 ## Documentação
 
@@ -15,8 +15,9 @@ A visão, os requisitos e a arquitetura estão documentados. Está implementado 
 | Visão | [PDF](<docs/entregas/parte4/ES_MEIC_2026_27_-_Visão.pdf>) | [`docs/latex/visão`](<docs/latex/visão>) |
 | Requisitos | [PDF](<docs/entregas/parte4/ES_MEIC_2026_27_-_Requisitos.pdf>) | [`docs/latex/requisitos`](docs/latex/requisitos) |
 | Arquitetura | [PDF](<docs/entregas/parte4/ES_MEIC_2026_27_-_Arquitetura.pdf>) | [`docs/latex/arquitetura`](docs/latex/arquitetura) |
+| Implementação | A entregar na parte 5 | [`docs/latex/implementacao`](docs/latex/implementacao) |
 
-As versões entregues em cada iteração estão em [`docs/entregas`](docs/entregas).
+As versões entregues em cada iteração estão em [`docs/entregas`](docs/entregas). As fontes LaTeX dos quatro documentos incluem, antes da Introdução, uma nota sobre a utilização de ferramentas de IA generativa.
 
 ## Casos de utilização principais
 
@@ -46,7 +47,7 @@ code/jvm/         backend, com um módulo Gradle por camada
 code/js/          frontend
 code/deploy/      implantação com Docker Compose
 docs/entregas/    PDF entregues em cada iteração
-docs/latex/       fontes LaTeX dos documentos
+docs/latex/       fontes LaTeX dos documentos (comum/: preâmbulo e capa partilhados)
 docs/uml/         diagramas em PlantUML
 ```
 
@@ -126,6 +127,13 @@ docker compose exec postgres psql -U bibliogest -f /tmp/criar-conta.sql
 
 ```bash
 cd docs/latex/arquitetura
+latexmk -pdf main.tex
+```
+
+O documento de Implementação inclui as listagens diretamente de `code/`, por isso compila-se a partir de `docs/latex/implementacao`, sem mudar a pasta de sítio:
+
+```bash
+cd docs/latex/implementacao
 latexmk -pdf main.tex
 ```
 

@@ -1,0 +1,138 @@
+%
+% Capítulo 2 — Organização da implementação          (enunciado: "Organização da implementação")
+% Ver: 07 - Elaboração da implementação (passos 1-2)
+%
+\chapter{Organização da Implementação} \label{cap:organizacao}
+
+Este capítulo descreve o ambiente em que o protótipo foi desenvolvido, a organização do código, as convenções seguidas e a forma como o código é documentado. A organização do código acompanha as camadas e os subsistemas da arquitetura lógica, para que cada elemento da Arquitetura tenha um lugar previsível no repositório.
+
+\section{Ambiente de desenvolvimento} \label{sec:ambiente}
+
+O protótipo é uma aplicação web com um \textit{backend} em Kotlin e um \textit{frontend} em TypeScript, que comunicam por uma API REST. A Tabela~\ref{tab:tecnologias} resume as tecnologias usadas em cada parte.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Parte} & \textbf{Tecnologias} \\ \hline
+\textit{Backend} & Kotlin 2.2.0, Spring Boot 3.5.5 (Web, Security e Data JPA), JDK 21, Gradle 8.14 com vários módulos, Flyway para as migrações da base de dados e ktlint para o estilo do código \\ \hline
+Base de dados & PostgreSQL 17 em Docker \\ \hline
+\textit{Frontend} & React 19, TypeScript, Vite 7, React Router 7, Bootstrap 5.3 e os ícones lucide-react \\ \hline
+Testes & kotlin.test e JUnit 5 com Spring Boot Test no \textit{backend}; Playwright 1.58 no \textit{frontend} \\ \hline
+Ambiente de desenvolvimento & IntelliJ IDEA e Visual Studio Code, com o Claude Code como assistente de programação \\ \hline
+Controlo de versões & Git, num repositório privado no GitHub \\ \hline
+Integração contínua & GitHub Actions, com um \textit{workflow} para o \textit{backend} (\cod{backend.yml}) e outro para o \textit{frontend} (\cod{frontend.yml}) \\ \hline
+\end{tabularx}
+\caption{Tecnologias do protótipo}
+\label{tab:tecnologias}
+\end{table}
+
+As dependências estão declaradas nos ficheiros de construção de cada parte: no \textit{backend}, o \cod{build.gradle.kts} da raiz e o de cada módulo; no \textit{frontend}, o \cod{package.json}, com as versões exatas fixadas no \cod{package-lock.json}.
+
+O protótipo não é implantado em produção e corre apenas no ambiente de desenvolvimento. A distribuição prevista para uma eventual versão de produção está descrita no modelo de implantação da Arquitetura (secção~5.7 desse documento).
+
+\section{Estrutura do projeto} \label{sec:estrutura}
+
+O código está na pasta \cod{code}, com uma parte para o \textit{backend} e outra para o \textit{frontend}. A configuração da integração contínua está em \cod{.github/workflows}.
+
+\begin{verbatim}
+bibliogest/
+|-- .github/workflows/     backend.yml, frontend.yml
+`-- code/
+    |-- jvm/               backend (Gradle)
+    |   `-- modules/       dominio, dados, api, host
+    `-- js/                frontend (Vite)
+        `-- src/           app, layouts, modules, shared, tests
+\end{verbatim}
+
+\subsection{\textit{Backend}}
+
+O \textit{backend} divide-se em quatro módulos Gradle, que correspondem às camadas da arquitetura lógica. As dependências entre módulos só vão num sentido: \cod{host} depende de \cod{api}, \cod{api} depende de \cod{dominio}, e \cod{dados} depende de \cod{dominio}. O domínio não depende de nenhum outro módulo, nem do Spring Web ou do Spring Security. O conteúdo de cada módulo está na Tabela~\ref{tab:modulos}.
+
+O domínio não é, ainda assim, totalmente independente da plataforma: as entidades usam as anotações do JPA e os serviços as do Spring (\cod{@Service} e \cod{@Transactional}). Esta dependência já estava prevista no modelo de implementação da Arquitetura. Com ela, não é preciso uma segunda camada de classes só para a persistência, e as transações ficam junto das operações dos casos de utilização. O domínio continua a não conhecer a base de dados nem o protocolo HTTP, que ficam nos módulos \cod{dados} e \cod{api}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{|l|l|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Módulo} & \textbf{Camada} & \textbf{Conteúdo} \\ \hline
+\cod{dominio} & Domínio & Entidades JPA, serviços, interfaces dos repositórios (\cod{IRepositorio...}), DTOs e exceções de negócio \\ \hline
+\cod{dados} & Acesso a Dados & Implementações dos repositórios (\cod{Repositorio...DAO}) com Spring Data JPA e, nas pesquisas e relatórios, \cod{NamedParameterJdbcTemplate}; migrações Flyway \\ \hline
+\cod{api} & Apresentação & Controladores REST, configuração do Spring Security, tratador de exceções, exportação CSV e o temporizador da verificação de prazos \\ \hline
+\cod{host} & --- & Aplicação Spring Boot, configuração (\cod{application.yml}), dados de desenvolvimento e testes de integração \\ \hline
+\end{tabularx}
+\caption{Módulos do \textit{backend}}
+\label{tab:modulos}
+\end{table}
+
+Os módulos concretizam o modelo de implementação da Arquitetura (secção~5.6 desse documento). Os componentes \cod{api}, \cod{dominio} e \cod{dados} do diagrama de componentes correspondem aos módulos com o mesmo nome. O temporizador da verificação de prazos e a segurança, que no diagrama são componentes próprios, estão no módulo \cod{api}, porque dependem do Spring e chamam os serviços do domínio, tal como os controladores. O módulo \cod{host} não aparece no diagrama: junta os outros três numa aplicação executável e guarda a configuração e os testes de integração. No \textit{frontend}, os componentes Páginas e Cliente da API correspondem às pastas \cod{modules} e \cod{shared/services}.
+
+Dentro de cada módulo, os pacotes seguem os subsistemas da Arquitetura, no formato \cod{pt.isel.bibliogest.<subsistema>.<camada>}. Os subsistemas são \cod{catalogo}, \cod{emprestimos}, \cod{reservas}, \cod{contas}, \cod{relatorios} e \cod{prazos}. A classe \cod{ServicoEmprestimo}, por exemplo, está em \cod{pt.isel.bibliogest.emprestimos.dominio}, e a sua implementação de repositório, \cod{RepositorioEmprestimoDAO}, em \cod{pt.isel.bibliogest.emprestimos.dados}. Há ainda um pacote \cod{comum}, com as classes usadas por todos os subsistemas, como a exceção de negócio base e as regras da biblioteca.
+
+O esquema da base de dados é criado e alterado por migrações Flyway, guardadas em \cod{dados/src/main/resources/db/migration}. Cada alteração ao esquema é uma migração nova, sem alterar as anteriores. A descrição do esquema e da sua relação com o modelo de domínio está no Capítulo~\ref{cap:implementacao}.
+
+Os perfis \cod{dev} e \cod{test} carregam dados de desenvolvimento: cinco contas (\cod{requisitante}, \cod{suspenso}, \cod{bibliotecario}, \cod{gestor} e \cod{limite}), nove obras, uma delas uma revista com dois números, e dezasseis exemplares em vários estados. Há também empréstimos, reservas e histórico para experimentar cada cenário dos casos de utilização.
+
+\subsection{\textit{Frontend}}
+
+O \textit{frontend} é uma aplicação de página única, com as pastas de \cod{code/js/src} organizadas como indica a Tabela~\ref{tab:frontend}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Pasta} & \textbf{Conteúdo} \\ \hline
+\cod{app/} & Rotas da aplicação e \textit{providers} da sessão, do idioma e das notificações \\ \hline
+\cod{layouts/} & \cod{PublicLayout}, para o site público e a área do requisitante, e \cod{BackofficeLayout}, para o bibliotecário e o gestor \\ \hline
+\cod{modules/<subsistema>/} & Páginas de cada subsistema: \cod{catalogo}, \cod{emprestimos}, \cod{reservas}, \cod{contas}, \cod{relatorios} e \cod{backoffice} \\ \hline
+\cod{shared/services/<recurso>/} & Cliente da API de cada recurso (ver a Secção~\ref{sec:convencoes}) \\ \hline
+\cod{shared/} (restantes) & Componentes, \textit{hooks}, tipos e funções partilhados \\ \hline
+\cod{assets/translations.json} & Textos da interface em português, por omissão, e em inglês \\ \hline
+\cod{tests/} & Testes Playwright, um ficheiro por caso de utilização ou grupo de casos \\ \hline
+\end{tabularx}
+\caption{Organização do \textit{frontend}}
+\label{tab:frontend}
+\end{table}
+
+As rotas dividem-se em duas áreas, cada uma com o seu \textit{layout}. A área pública tem a pesquisa no catálogo (\cod{/}), a ficha de cada obra (\cod{/catalogo/:idObra}), a entrada (\cod{/entrar}), o registo (\cod{/registar}) e, para o requisitante com sessão iniciada, os seus empréstimos (\cod{/emprestimos}) e reservas (\cod{/reservas}). O \textit{backoffice} tem as rotas \cod{/backoffice/emprestimos}, \cod{/devolucoes}, \cod{/catalogacao}, \cod{/exemplares}, \cod{/codigos} e \cod{/relatorios}.
+
+\section{Convenções de implementação} \label{sec:convencoes}
+
+Os nomes das classes seguem os da Arquitetura detalhada, em português. Cada tipo de classe tem um prefixo próprio:
+
+\begin{itemize}
+  \item \cod{ServicoX} para os serviços do domínio, como \cod{ServicoEmprestimo} e \cod{ServicoDevolucao};
+  \item \cod{IRepositorioX} para as interfaces dos repositórios, no domínio, e \cod{RepositorioXDAO} para as suas implementações, na camada de dados;
+  \item \cod{DTOX} para os objetos de transferência de dados, como \cod{DTORequisitante} e \cod{DTOConfirmacaoEmprestimo};
+  \item \cod{ControladorX} para os controladores REST.
+\end{itemize}
+
+Os serviços do domínio delimitam as transações com \cod{@Transactional}, e cada operação de um caso de utilização corresponde a um método do serviço. As regras que os requisitos deixam à biblioteca, como o prazo do empréstimo e o número máximo de empréstimos, estão na classe \cod{RegrasBiblioteca} e são lidas do \cod{application.yml}. Os erros de negócio são exceções que herdam de \cod{RegraNegocioException}, com um código e uma categoria. O tratador de exceções da camada \cod{api} converte-as numa resposta HTTP com o estado correspondente e um \cod{DTOErro}.
+
+No \textit{frontend}, cada recurso da API tem uma pasta em \cod{shared/services} com cinco ficheiros:
+
+\begin{itemize}
+  \item \cod{*.types.ts}, com os tipos dos DTOs;
+  \item \cod{*.api.ts}, que chama a API real;
+  \item \cod{*.mock.ts}, o simulador da API, que aplica as mesmas regras sobre dados em memória;
+  \item \cod{*.fixtures.ts}, com os dados do simulador;
+  \item \cod{index.ts}, que escolhe entre a API real e o simulador pela variável \cod{VITE\_MOCK\_API}.
+\end{itemize}
+
+As páginas usam apenas o \cod{index.ts}, por isso não sabem se falam com o servidor ou com o simulador. Os textos da interface estão em \cod{translations.json}, cada um com uma chave e as versões portuguesa e inglesa.
+
+O estilo do código Kotlin é verificado pelo ktlint e o do TypeScript pelo ESLint.
+
+\section{Documentação do código} \label{sec:documentacao-codigo}
+
+O código é documentado à medida que é escrito, com comentários KDoc no Kotlin e TSDoc no TypeScript. Indicam o elemento dos requisitos ou da Arquitetura que cada parte realiza, para que se possa seguir um caso de utilização do documento até ao código e voltar:
+
+\begin{itemize}
+  \item cada serviço indica o caso de utilização que realiza, por exemplo \enquote{UC02 -- Devolver Exemplar} em \cod{ServicoDevolucao};
+  \item os métodos e os blocos de código indicam os passos e os cenários alternativos que tratam, por exemplo \enquote{Cenário 3a: o atraso fica registado e a devolução prossegue};
+  \item as decisões ligadas a requisitos suplementares indicam o RS, por exemplo o RS09 nas operações que têm de ser atómicas;
+  \item as entidades com estados remetem para o modelo de dinâmica, como \cod{Emprestimo}, cujos métodos são as transições do diagrama de estados do Empréstimo;
+  \item as páginas do \textit{frontend} indicam o caso de utilização e a vista da Arquitetura, como \cod{PaginaDevolucao}, que realiza a \cod{VistaDevolucao}.
+\end{itemize}
+
+Os testes seguem a mesma regra: o nome de cada teste inclui o identificador do caso de utilização e do cenário, como \enquote{UC01 5b limite de empréstimos atingido}.

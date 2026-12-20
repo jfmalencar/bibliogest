@@ -1,0 +1,295 @@
+%
+% Capítulo 3 — Implementação e relação com os requisitos e a arquitetura
+% (enunciado: "Descrição da implementação na relação com a especificação de requisitos
+%  e a arquitetura elaborada")
+% Ver: 07 - Elaboração da implementação (passos 3-4); 07 - Implementação P1 (p.6-7, 10-29) e P2;
+%      08 - Verificação e teste (p.20-27)
+%
+\chapter{Implementação e Relação com os Requisitos e a Arquitetura} \label{cap:implementacao}
+
+Os treze casos de utilização da especificação de requisitos estão implementados e testados. Este capítulo começa por indicar onde cada um está no código e descreve depois, com mais detalhe, os três que a Arquitetura realiza até à arquitetura detalhada: o UC01 -- Emprestar Exemplar e o UC02 -- Devolver Exemplar, do mecanismo de Empréstimos, e o UC06 -- Atribuir Exemplar a Reserva, do mecanismo de Reservas. Para estes três, a implementação estrutural (Secção~\ref{sec:implementacao-estrutural}) parte das classes detalhadas da Arquitetura (Figura~5.1 desse documento). A comportamental (Secção~\ref{sec:implementacao-comportamental}) parte dos diagramas de sequência (Figuras~2.1 a 2.3) e dos diagramas de estados (Figuras~3.1 a 3.3). Seguem-se a relação com os requisitos e a Arquitetura (Secção~\ref{sec:relacao}) e os testes (Secção~\ref{sec:testes}).
+
+\section{Casos de utilização implementados} \label{sec:casos-implementados}
+
+Para cada caso de utilização, a Tabela~\ref{tab:uc-implementados} indica o serviço do domínio que o realiza, as operações da API e a página do \textit{frontend}. Os testes de cada um estão descritos na Secção~\ref{sec:testes}.
+
+{\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{5.3cm}|>{\raggedright\arraybackslash}p{2.5cm}|}
+\caption{Casos de utilização, serviços, operações da API e páginas}
+\label{tab:uc-implementados} \\
+\hline
+\textbf{Caso de utilização} & \textbf{Serviço} & \textbf{Operações da API (perfil)} & \textbf{Página} \\ \hline
+\endfirsthead
+\hline
+\textbf{Caso de utilização} & \textbf{Serviço} & \textbf{Operações da API (perfil)} & \textbf{Página} \\ \hline
+\endhead
+UC01 -- Emprestar Exemplar & \cod{ServicoEmprestimo} & \nolinkurl{GET /api/requisitantes/{numeroLeitor}/elegibilidade}, \nolinkurl{POST /api/emprestimos} (Bibliotecário) & \cod{PaginaEmprestimo} \\ \hline
+UC02 -- Devolver Exemplar & \cod{ServicoDevolucao} & \nolinkurl{POST /api/devolucoes} (Bibliotecário) & \cod{PaginaDevolucao} \\ \hline
+UC03 -- Reservar Obra Bibliográfica & \cod{ServicoReserva} & \nolinkurl{POST /api/obras/{idObra}/reservas} (Requisitante) & \cod{PaginaFichaObra} \\ \hline
+UC04 -- Catalogar Obra Bibliográfica & \cod{ServicoCatalogacao} & \nolinkurl{GET /api/obras/verificacao}, \nolinkurl{POST /api/obras}, \nolinkurl{POST /api/obras/{idObra}/exemplares} (Bibliotecário) & \cod{PaginaCatalogacao} \\ \hline
+UC05 -- Consultar Catálogo Público & \cod{ServicoConsulta} & \nolinkurl{GET /api/catalogo}, \nolinkurl{GET /api/catalogo/{idObra}}, \nolinkurl{GET /api/catalogo/categorias} (público) & \cod{PaginaInicial}, \cod{PaginaFichaObra} \\ \hline
+UC06 -- Atribuir Exemplar a Reserva & \cod{ServicoAtribuicaoReserva} & Sem operação própria: incluído pelo UC02, UC07 e UC09 e pela verificação de prazos & --- \\ \hline
+UC07 -- Cancelar Reserva & \cod{ServicoReserva} & \nolinkurl{GET /api/reservas}, \nolinkurl{DELETE /api/reservas/{idReserva}} (Requisitante) & \cod{PaginaReservas} \\ \hline
+UC08 -- Consultar Empréstimos e Histórico & \cod{ServicoAreaPessoal} & \nolinkurl{GET /api/emprestimos/ativos}, \nolinkurl{GET /api/emprestimos/historico} (Requisitante) & \cod{PaginaMeusEmprestimos} \\ \hline
+UC09 -- Gerir Estado dos Exemplares & \cod{ServicoGestaoExemplares} & \nolinkurl{GET /api/exemplares/{id}}, \nolinkurl{POST /api/exemplares/{id}/estado} (Bibliotecário) & \cod{PaginaExemplares} \\ \hline
+UC10 -- Consultar Relatórios de Utilização & \cod{ServicoRelatorios} & \nolinkurl{GET /api/relatorios/{tipo}}, \nolinkurl{GET /api/relatorios/{tipo}/csv} (Gestor) & \cod{PaginaRelatorios} \\ \hline
+UC11 -- Registar Conta & \cod{ServicoRegisto} & \nolinkurl{POST /api/contas} (público) & \cod{PaginaRegistar} \\ \hline
+UC12 -- Autenticar-se & \cod{ServicoConta} e Spring Security & \nolinkurl{POST}, \nolinkurl{GET} e \nolinkurl{DELETE /api/sessao} & \cod{PaginaEntrar} \\ \hline
+UC13 -- Emitir Código de Autorização & \cod{ServicoRegisto} & \nolinkurl{POST /api/codigos-autorizacao} (Bibliotecário) & \cod{PaginaCodigos} \\ \hline
+\end{longtable}
+}
+
+Os UC01 a UC06 têm realização no modelo de interação da Arquitetura. Os UC07 a UC13 não têm: a Arquitetura identifica os subsistemas a que pertencem, mas não os realiza. As suas operações foram desenhadas durante a implementação, com a mesma estrutura dos restantes (Secção~\ref{sec:diferencas}).
+
+\section{Implementação estrutural} \label{sec:implementacao-estrutural}
+
+A implementação estrutural concretiza as classes, as interfaces e as relações da arquitetura detalhada. A Tabela~\ref{tab:correspondencia-codigo} segue a correspondência entre modelo e implementação dos slides da disciplina e aplica-a às classes detalhadas do mecanismo de Empréstimos.
+
+{\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{10.45cm}|}
+\caption{Correspondência entre as classes detalhadas do mecanismo de Empréstimos e o código}
+\label{tab:correspondencia-codigo} \\
+\hline
+\textbf{Arquitetura detalhada} & \textbf{Implementação} \\ \hline
+\endfirsthead
+\hline
+\textbf{Arquitetura detalhada} & \textbf{Implementação} \\ \hline
+\endhead
+Pacote (subsistema e camada) & Pacote Kotlin com o mesmo nome, por exemplo \cod{pt.isel.bibliogest.emprestimos.dominio}, no módulo Gradle da camada \\ \hline
+\cod{PaginaEmprestimo}, \cod{PaginaDevolucao} & Componentes React em \cod{modules/emprestimos} \\ \hline
+\cod{ClienteApiEmprestimos} & Módulo \cod{shared/services/emprestimos}, com o cliente da API real e o simulador \\ \hline
+\cod{ControladorEmprestimo}, \cod{ControladorDevolucao} & Classes com \cod{@RestController}; o perfil exigido é declarado na classe com \cod{@PreAuthorize("hasRole('BIBLIOTECARIO')")} \\ \hline
+\cod{TratadorExcecoes} & Classe com \cod{@RestControllerAdvice}, no pacote \cod{comum.api}, partilhada por todos os subsistemas \\ \hline
+\cod{ServicoEmprestimo}, \cod{ServicoDevolucao} & Classes com \cod{@Service}. As dependências do diagrama são parâmetros do construtor, preenchidos pelo Spring: as interfaces dos repositórios, as regras da biblioteca e um relógio, que os testes substituem \\ \hline
+\cod{Emprestimo}, \cod{Exemplar} & Entidades JPA. Os atributos do diagrama são propriedades com escrita protegida: o estado só muda através dos métodos da própria entidade \\ \hline
+\cod{EstadoEmprestimo} & \cod{enum class}, guardado como texto (\cod{@Enumerated(EnumType.STRING)}) \\ \hline
+Associação \cod{Emprestimo} $\rightarrow$ \cod{Exemplar} & Referência \cod{val exemplar: Exemplar} com \cod{@ManyToOne(optional = false)} \\ \hline
+\cod{IRepositorioEmprestimo} & Interface Kotlin no pacote de domínio \\ \hline
+Realização \cod{RepositorioEmprestimoDAO} $\rightarrow$ \cod{IRepositorioEmprestimo} & Classe com \cod{@Repository} que implementa a interface e delega numa interface interna do Spring Data JPA, \cod{EmprestimoJpa} \\ \hline
+\cod{DTOConfirmacaoEmprestimo}, \cod{DTOConfirmacaoDevolucao} & \cod{data class} Kotlin, com o tipo equivalente em TypeScript \\ \hline
+Generalização de \cod{RegraNegocioException} & Classe abstrata no pacote \cod{comum.dominio}; as exceções do UC01 e do UC02 herdam dela \\ \hline
+\end{longtable}
+}
+
+\subsection{Modelo de domínio e esquema da base de dados}
+
+Cada entidade do modelo de domínio é uma classe JPA e uma tabela da base de dados. A herança entre \cod{ObraBibliografica}, \cod{Livro} e \cod{Revista} usa a estratégia \cod{JOINED}, como a Arquitetura previa: uma tabela para a obra e uma para cada subclasse, ligadas pela mesma chave. A migração \cod{V1\_\_esquema.sql} cria o esquema, e o Hibernate apenas o valida no arranque (\cod{ddl-auto: validate}): se uma entidade e a tabela correspondente divergirem, a aplicação não arranca.
+
+Em restrições \cod{check}, o esquema repete os estados de cada entidade e algumas regras do modelo de domínio. Um empréstimo está concluído se e só se tem data de devolução, e uma reserva pendente ainda não tem exemplar atribuído. Três índices únicos parciais garantem as regras que dependem do estado de vários registos ao mesmo tempo (Listagem~\ref{lst:indices-parciais}): um exemplar tem, no máximo, um empréstimo ativo; um exemplar está atribuído, no máximo, a uma reserva a aguardar levantamento; e um requisitante tem, no máximo, uma reserva ativa por obra. Mesmo que duas operações passem as verificações do domínio ao mesmo tempo, a base de dados só aceita uma, e o RS09 mantém-se.
+
+\lstinputlisting[language=SQL, linerange={93-94,113-117}, caption={Índices únicos parciais do esquema (\cod{V1\_\_esquema.sql})}, label={lst:indices-parciais}]{../../../code/jvm/modules/dados/src/main/resources/db/migration/V1__esquema.sql}
+
+As migrações seguintes acrescentam ao esquema a pesquisa sem acentos do catálogo (UC05), a versão do empréstimo para o bloqueio otimista, a sequência dos números de leitor (UC11), o histórico de estados dos exemplares (UC09) e os índices dos relatórios (UC10).
+
+\section{Implementação comportamental} \label{sec:implementacao-comportamental}
+
+A implementação comportamental preenche os métodos a partir dos modelos de interação e de dinâmica. Cada mensagem dos diagramas de sequência da Arquitetura corresponde a uma chamada de método, e cada transição dos diagramas de estados a um método da entidade.
+
+\subsection{Mecanismo de Empréstimos: UC01 -- Emprestar Exemplar}
+
+O UC01 tem duas operações, como no diagrama de sequência (Figura~2.1 da Arquitetura). A primeira, \cod{validarRequisitante}, corresponde aos passos 2 e 3: procura o requisitante pelo número de leitor e recusa uma conta que não esteja ativa (cenário 3a). A segunda, \cod{registarEmprestimo}, corresponde aos passos 4 a 8 (Listagem~\ref{lst:registar-emprestimo}).
+
+\lstinputlisting[language=Kotlin, firstline=43, lastline=95, caption={Registo de um empréstimo (\cod{ServicoEmprestimo})}, label={lst:registar-emprestimo}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/ServicoEmprestimo.kt}
+
+As alternativas do diagrama de sequência são as duas exceções do método. O cenário 5a dá origem a \cod{ExemplarIndisponivelException}, com dois códigos: um para o exemplar emprestado, em manutenção ou perdido, e outro para o exemplar reservado para outro requisitante. O cenário 5b dá origem a \cod{LimiteEmprestimosException}. Quando o exemplar está reservado para o próprio requisitante, a reserva fica concluída na mesma operação, como no bloco opcional do diagrama.
+
+Há duas diferenças em relação ao diagrama. O método começa por bloquear o requisitante e a obra (Secção~\ref{sec:transacoes}), o que o diagrama não mostra. E a data limite é calculada a partir da data do empréstimo, e não do requisitante, porque o prazo é igual para todos (\cod{RegrasBiblioteca}).
+
+\subsection{Mecanismo de Empréstimos: UC02 -- Devolver Exemplar}
+
+O \cod{ServicoDevolucao} segue o diagrama de sequência do UC02 (Figura~2.2 da Arquitetura). Obtém o empréstimo ativo do exemplar, regista o atraso se a data limite já passou (cenário 3a) e conclui o empréstimo com a data e a hora da devolução. Se o exemplar vem danificado (cenário 4a), passa para manutenção e não é atribuído a nenhuma reserva. Caso contrário, o serviço invoca o UC06, que decide o destino do exemplar. A resposta indica esse destino, para o Bibliotecário saber se deve colocar o exemplar na estante ou no local das reservas.
+
+Um exemplar que não está emprestado é recusado com \cod{SemEmprestimoAtivoException}. Este caso não tem cenário próprio nos requisitos, mas acontece quando o mesmo exemplar é devolvido duas vezes, por exemplo em dois balcões ao mesmo tempo.
+
+\subsection{Mecanismo de Reservas: UC06 -- Atribuir Exemplar a Reserva}
+
+O UC06 não tem operação na API: é incluído pelo UC02, pelo UC07, pelo UC09 e pela verificação de prazos, que lhe passam o exemplar libertado. A Listagem~\ref{lst:atribuir-exemplar} mostra o método, que segue o diagrama de sequência da Figura~2.3 da Arquitetura.
+
+\lstinputlisting[language=Kotlin, firstline=28, lastline=45, caption={Atribuição de um exemplar a uma reserva (\cod{ServicoAtribuicaoReserva})}, label={lst:atribuir-exemplar}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/reservas/dominio/ServicoAtribuicaoReserva.kt}
+
+A reserva escolhida é a pendente mais antiga da obra cujo titular tem a conta ativa. As reservas de contas suspensas ficam na fila, mas são ultrapassadas. Se não houver nenhuma, o exemplar fica disponível (cenário 2a). A nota do diagrama diz que o UC06 corre dentro da operação do serviço que o invoca. No código, essa regra é a propagação \cod{MANDATORY} da transação: o método falha se for chamado fora de uma transação já aberta, e as alterações ficam na transação de quem o chama.
+
+\subsection{Máquinas de estados} \label{sec:maquinas-estados}
+
+Os diagramas de estados do Exemplar, do Empréstimo e da Reserva (Figuras~3.1 a 3.3 e Tabelas~3.1 a 3.3 da Arquitetura) são implementados nas próprias entidades. Das formas de implementação estudadas na disciplina, foi usada a mais direta: cada evento é um método da entidade, que verifica se o estado atual o permite e muda para o estado seguinte. As transições são poucas e cada uma pertence a uma operação de um caso de utilização, por isso não foi preciso o padrão State nem uma tabela de transições.
+
+Cada máquina de estados pertence a uma entidade, e cada entidade é usada por vários mecanismos: o Exemplar muda de estado no UC01, no UC02 e no UC06. Por isso as máquinas de estados são descritas aqui, e não dentro de cada mecanismo.
+
+A verificação é feita pela função \cod{exigirEstado}, partilhada pelas três entidades. Uma transição que não esteja no diagrama é recusada com \cod{TransicaoEstadoInvalidaException}. A Listagem~\ref{lst:transicoes-emprestimo} mostra as duas transições do Empréstimo que dependem de eventos: o atraso, que é um evento temporal, e a conclusão, no UC02.
+
+\lstinputlisting[language=Kotlin, firstline=56, lastline=67, caption={Transições do Empréstimo (\cod{Emprestimo})}, label={lst:transicoes-emprestimo}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/Emprestimo.kt}
+
+Os eventos dos diagramas de estados e os métodos que os implementam estão relacionados na Tabela~\ref{tab:transicoes-metodos}.
+
+{\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{6.0cm}|>{\raggedright\arraybackslash}p{5.95cm}|}
+\caption{Eventos dos diagramas de estados e métodos que os implementam}
+\label{tab:transicoes-metodos} \\
+\hline
+\textbf{Entidade} & \textbf{Evento} & \textbf{Método} \\ \hline
+\endfirsthead
+\hline
+\textbf{Entidade} & \textbf{Evento} & \textbf{Método} \\ \hline
+\endhead
+Exemplar & registarEmprestimo (UC01) & \cod{emprestar()} \\ \hline
+ & registarDevolucao [danificado] (UC02, 4a) & \cod{receberDanificado()} \\ \hline
+ & atribuir exemplar (UC06) & \cod{reservar()} ou \cod{ficarDisponivel()} \\ \hline
+ & alterarEstado (UC09) & \cod{enviarParaManutencao()}, \cod{darComoPerdido()}, \cod{terminarManutencao()} \\ \hline
+Empréstimo & registarEmprestimo (UC01) & construtor, com o estado inicial \cod{ATIVO} \\ \hline
+ & when(data atual $>$ data limite de devolução) & \cod{registarAtraso()} \\ \hline
+ & registarDevolucao (UC02) & \cod{concluir(dataHora)} \\ \hline
+Reserva & reservarObra (UC03) & construtor, com o estado inicial \cod{PENDENTE} \\ \hline
+ & atribuirExemplar (UC06) & \cod{atribuir(exemplar, dataLimiteLevantamento)} \\ \hline
+ & registarEmprestimo [titular] (UC01) & \cod{concluir()} \\ \hline
+ & cancelar (UC07) & \cod{cancelar()} \\ \hline
+ & when(data atual $>$ data limite de levantamento) & \cod{expirar(agora)} \\ \hline
+\end{longtable}
+}
+
+\subsection{Transações e concorrência} \label{sec:transacoes}
+
+Cada operação de um serviço que altera dados tem \cod{@Transactional}: as alterações são guardadas em conjunto no fim da operação ou, em caso de erro, nenhuma é guardada. Para o RS09, a implementação junta três mecanismos:
+
+\begin{itemize}
+  \item o bloqueio otimista, com um atributo de versão (\cod{@Version}) no \cod{Exemplar}, no \cod{Emprestimo} e na \cod{Reserva}. Se duas operações alterarem o mesmo registo ao mesmo tempo, a segunda a terminar falha e é anulada;
+  \item o bloqueio do requisitante e da obra, com \cod{select ... for update}, nas operações que contam empréstimos ou percorrem a fila de espera. Sem este bloqueio, dois balcões podiam emprestar ao mesmo requisitante ao mesmo tempo e ultrapassar o limite, porque nenhum dos dois altera um registo que o outro também altere;
+  \item os índices únicos parciais, descritos na Secção~\ref{sec:implementacao-estrutural}.
+\end{itemize}
+
+A ordem dos bloqueios é a mesma em todas as operações: requisitante, obra e, só depois, exemplares e reservas. Esta regra surgiu nos testes de concorrência do UC07. Cancelar e levantar a mesma reserva ao mesmo tempo bloqueava as duas operações uma à espera da outra (\textit{deadlock}), porque cada uma bloqueava os registos por uma ordem diferente.
+
+\subsection{Gestão de exceções}
+
+As exceções do domínio não conhecem o HTTP. Cada uma tem um código, que o \textit{frontend} traduz (RS02), e uma categoria: recurso inexistente, conflito com o estado dos dados ou regra da biblioteca não cumprida. O \cod{TratadorExcecoes} converte a categoria no estado HTTP previsto na Arquitetura (404, 409 e 422) e devolve um \cod{DTOErro} com o código e a mensagem. Os conflitos entre operações simultâneas, detetados pelo bloqueio otimista ou por um índice único, dão também 409, com o código \cod{CONFLITO}, e o utilizador pode repetir a operação.
+
+\section{Relação com os requisitos e a arquitetura} \label{sec:relacao}
+
+As secções anteriores mostram como os casos de utilização estão implementados. Esta secção junta o resto da relação com a especificação de requisitos e com a Arquitetura: os valores que os requisitos deixavam em aberto e foram fixados, o estado de cada requisito suplementar e as diferenças entre o código e a Arquitetura.
+
+\subsection{Regras fixadas na implementação} \label{sec:regras-fixadas}
+
+A especificação de requisitos deixa alguns valores e regras à biblioteca. Para o protótipo, foram fixados os seguintes:
+
+\begin{itemize}
+  \item \textbf{Empréstimos e reservas:} 15 dias de empréstimo, 5 empréstimos ativos por requisitante e 3 dias para levantar uma reserva. Os valores estão no \cod{application.yml} e chegam ao domínio pela classe \cod{RegrasBiblioteca}.
+  \item \textbf{Identificação ao balcão (UC01):} o requisitante é identificado pelo número de leitor. O único impedimento a um empréstimo é a conta suspensa.
+  \item \textbf{Contas de bibliotecário e de gestor:} são criadas por um script SQL. Nenhum caso de utilização trata da sua criação.
+  \item \textbf{UC04:} a capa de uma obra é um endereço de imagem, com uma imagem por omissão. ISBN-10, ISBN-13 e ISSN são validados pelo dígito de controlo.
+  \item \textbf{UC11:} a palavra-passe tem entre 8 e 64 caracteres, e o número de leitor é a letra L seguida de 6 algarismos sequenciais. Depois do registo, o leitor tem de entrar com as suas credenciais. As verificações seguem a ordem dados (4b), código (4c) e credenciais em uso (4a), para que quem não tem código não consiga saber que contas existem (RS12).
+  \item \textbf{UC13:} o código de autorização tem 8 caracteres, sem os que se confundem entre si (0, O, 1, I e L), é gerado com \cod{SecureRandom} e é válido durante 7 dias. A expiração é verificada pela data quando o código é usado.
+  \item \textbf{UC08:} o histórico mostra todos os empréstimos concluídos, por páginas.
+  \item \textbf{UC09:} ao terminar a manutenção, o exemplar fica em bom estado e o UC06 decide se vai para uma reserva ou fica disponível. Perdido é um estado final.
+  \item \textbf{UC10:} a taxa de rotação é o número de empréstimos do período a dividir pelos exemplares do acervo, sem contar os perdidos, global e por categoria. As reservas não satisfeitas são as expiradas e as canceladas. O ano letivo começa a 1 de setembro. Os relatórios exportam-se em CSV, gerado no servidor, e em PDF, pela impressão do navegador.
+  \item \textbf{Verificação de prazos:} uma tarefa agendada corre de hora a hora. Marca os empréstimos com a data limite ultrapassada como atrasados e as reservas não levantadas como expiradas, e entrega o exemplar de cada reserva expirada ao UC06.
+\end{itemize}
+
+\subsection{Requisitos suplementares} \label{sec:requisitos-suplementares}
+
+Para cada requisito suplementar, a Tabela~\ref{tab:estado-rs} indica se está implementado e como foi verificado.
+
+{\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{8.35cm}|}
+\caption{Estado dos requisitos suplementares}
+\label{tab:estado-rs} \\
+\hline
+\textbf{Requisito} & \textbf{Estado} & \textbf{Concretização e verificação} \\ \hline
+\endfirsthead
+\hline
+\textbf{Requisito} & \textbf{Estado} & \textbf{Concretização e verificação} \\ \hline
+\endhead
+RS01 Interface Responsiva e Multidispositivo & Implementado e testado & Bootstrap; um teste verifica que não há deslocamento horizontal a 360 px, e os testes de interface correm também num telemóvel simulado (Pixel 5) \\ \hline
+RS02 Suporte Multilingue & Implementado e testado & Textos em português e inglês em \cod{translations.json}; as mensagens de erro são traduzidas a partir do código; um teste por área \\ \hline
+RS03 Eficiência no Atendimento ao Balcão & Implementado e testado & Empréstimo e devolução só com o teclado (foco automático, Enter, Esc); testes de interface do UC01 e do UC02 \\ \hline
+RS04 Facilidade de Aprendizagem & Implementado & Um só campo de pesquisa na página inicial, com os filtros como opção secundária \\ \hline
+RS05 Tempo de Resposta nas Pesquisas & Implementado, não medido & Índices, paginação e disponibilidade das obras na mesma consulta da pesquisa; sem teste de carga \\ \hline
+RS06 Concorrência de Utilizadores & Implementado, não medido & \textit{Backend} sem estado além da sessão e conjunto de ligações à base de dados; não foi testado com 200 sessões \\ \hline
+RS07 Escalabilidade do Acervo & Implementado, não medido & Índice de trigramas e paginação; não foi medido com 50 000 obras \\ \hline
+RS08 Cópias de Segurança Automáticas & Não implementado & O protótipo não é implantado em produção, e as cópias de segurança pertencem ao modelo de implantação da Arquitetura \\ \hline
+RS09 Integridade dos Dados & Implementado e testado & Transações, bloqueio otimista, bloqueios do requisitante e da obra e índices únicos parciais; testes de integração com 2 a 5 pedidos simultâneos sobre os mesmos dados \\ \hline
+RS10 Proteção das Palavras-passe & Implementado e testado & BCrypt; um teste verifica que duas palavras-passe iguais ficam guardadas com valores diferentes \\ \hline
+RS11 Comunicação Segura (HTTPS) & Não verificado & O \textit{cookie} de sessão tem os atributos \cod{Secure}, \cod{HttpOnly} e \cod{SameSite=Strict}. O HTTPS depende da implantação, que não foi feita \\ \hline
+RS12 Proteção de Dados Pessoais e Conformidade com o RGPD & Implementado e testado & Controlo de acesso por perfil em cada operação; cada requisitante vê só os seus dados; os relatórios e o catálogo público não têm dados pessoais. A regra de conservação dos dados ficou por definir \\ \hline
+RS13 Registo Condicionado por Código de Autorização & Implementado e testado & \cod{SecureRandom}, um código por conta e 7 dias de validade; cinco registos simultâneos com o mesmo código criam uma só conta \\ \hline
+RS14 Compatibilidade com Navegadores Web & Parcialmente testado & Testes de interface em Chromium, o motor do Chrome e do Edge, e em Firefox; o Safari não foi testado \\ \hline
+\end{longtable}
+}
+
+\subsection{Diferenças em relação à Arquitetura} \label{sec:diferencas}
+
+A implementação segue a arquitetura lógica e a detalhada. As diferenças estão na Tabela~\ref{tab:diferencas}, com o motivo de cada uma.
+
+{\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.65cm}|>{\raggedright\arraybackslash}p{6.3cm}|>{\raggedright\arraybackslash}p{7.2cm}|}
+\caption{Diferenças entre a implementação e a Arquitetura}
+\label{tab:diferencas} \\
+\hline
+\textbf{N.º} & \textbf{Diferença} & \textbf{Motivo} \\ \hline
+\endfirsthead
+\hline
+\textbf{N.º} & \textbf{Diferença} & \textbf{Motivo} \\ \hline
+\endhead
+1 & \cod{RegraNegocioException}, \cod{RegrasBiblioteca} e \cod{TratadorExcecoes} estão num pacote \cod{comum}, e não no subsistema de Empréstimos & São usados por todos os subsistemas; num subsistema concreto, criariam dependências entre subsistemas \\ \hline
+2 & Além do \cod{@Version} no \cod{Exemplar}, há versão no \cod{Emprestimo} e na \cod{Reserva}, e bloqueios do requisitante e da obra & A versão só do exemplar não impedia que dois balcões ultrapassassem o limite de empréstimos, nem que a verificação de prazos e uma devolução gravassem o mesmo empréstimo. A ordem dos bloqueios resolveu um \textit{deadlock} encontrado nos testes \\ \hline
+3 & A elegibilidade do UC01 é pedida pelo número de leitor (\nolinkurl{/api/requisitantes/{numeroLeitor}/elegibilidade}), e não pelo identificador interno & É o número que o requisitante apresenta ao balcão \\ \hline
+4 & O \cod{Exemplar} tem um método por transição, e não um \cod{alterarEstado(novo)} genérico; o estado divide-se em \cod{estadoOperacional} e \cod{estadoConservacao} & Cada método corresponde a um evento do diagrama de estados e só aceita os estados de origem desse evento. O estado de conservação é necessário no cenário 4a do UC02 \\ \hline
+5 & As exceções têm uma categoria, e é o \cod{TratadorExcecoes} que a converte no estado HTTP. O \cod{DTOErro} tem um campo opcional \cod{campos} & O domínio fica sem conhecer o HTTP. O campo \cod{campos} indica ao formulário que campos estão errados (UC09, UC10 e UC11) \\ \hline
+6 & Os DTOs de confirmação têm mais atributos do que no diagrama de classes, como o nome da obra e os dias de atraso & A página mostra a confirmação sem fazer outro pedido \\ \hline
+7 & Os controladores são testados por testes HTTP de integração, com a base de dados verdadeira, e não com serviços simulados. Os \textit{stubs} dos repositórios estão num ficheiro \cod{Stubs.kt} & Só com a base de dados verdadeira os testes de concorrência exercitam os bloqueios e os índices únicos \\ \hline
+8 & No UC05, a disponibilidade das obras vem na mesma consulta da pesquisa, e não obra a obra. Há filtros por categoria e por disponibilidade, e a pesquisa devolve uma página com o total & RS05: uma consulta por página em vez de uma por obra \\ \hline
+9 & No UC03 e no UC07, a posição na fila de espera é calculada e não guardada. Há uma operação \nolinkurl{GET /api/reservas}, ponto de partida do UC07 & Guardar a posição obrigava a renumerar a fila em cada cancelamento. A lista de reservas não estava nas operações da API \\ \hline
+10 & Na verificação de prazos, cada empréstimo e cada reserva é tratado numa transação própria & Uma falha num registo, por exemplo por uma devolução em simultâneo, não anula os outros \\ \hline
+11 & Os UC07 a UC13 não têm realização na Arquitetura. As suas operações, DTOs e serviços foram desenhados na implementação; a entidade \cod{AlteracaoEstadoExemplar} (histórico do UC09) e a interface \cod{ICodificadorPalavraPasse} não estão no modelo & A Arquitetura realizou os casos de utilização do tema principal. Os restantes seguem a mesma estrutura de camadas e o mesmo padrão de classes \\ \hline
+12 & O esquema da base de dados é criado por migrações Flyway, que a Arquitetura não refere & Os índices únicos parciais, a pesquisa sem acentos e as restrições \cod{check} não podem ser gerados a partir das entidades JPA \\ \hline
+\end{longtable}
+}
+
+\section{Testes} \label{sec:testes}
+
+Os testes seguem a arquitetura de teste da Arquitetura (Figura~5.2 desse documento), com os três tipos de elementos previstos:
+
+\begin{itemize}
+  \item os adaptadores (\textit{stubs}), em \cod{Stubs.kt}, que implementam em memória as interfaces dos repositórios. Registam as chamadas recebidas, o que permite verificar também a ordem dos bloqueios;
+  \item o simulador de interfaces, nos ficheiros \cod{*.mock.ts} do \textit{frontend}, que aplica as mesmas regras do \textit{backend} sobre dados em memória. Os testes de interface correm contra ele;
+  \item os dados de teste. Nos testes de integração, \cod{DadosTeste.kt} cria as obras, os exemplares, os requisitantes, os empréstimos e as reservas de que cada teste precisa; no simulador, os dados estão nos ficheiros \cod{*.fixtures.ts}.
+\end{itemize}
+
+Há testes nos três níveis da disciplina. Os 103 testes de unidade, em 14 ficheiros, verificam os serviços e as entidades do domínio com os \textit{stubs}. Na integração, 79 testes em 9 ficheiros fazem pedidos HTTP à aplicação completa, com uma base de dados PostgreSQL de testes. Os de sistema, na perspetiva do utilizador, usam o Playwright: 178 execuções em três configurações (Chromium, Firefox e o telemóvel Pixel 5).
+
+Os casos de teste são de caixa fechada e partem dos cenários dos casos de utilização. O nome de cada teste começa pelo identificador do cenário que verifica, por exemplo \enquote{UC01 5b limite de empréstimos atingido}. Há também testes de exceções, para cada recusa, e de transição de estado, que confirmam que as transições fora dos diagramas são recusadas. Nos de concorrência, dois a cinco pedidos simultâneos incidem sobre os mesmos dados, e só um pode ter efeito.
+
+A Tabela~\ref{tab:casos-teste} resume os casos de teste dos três casos de utilização detalhados, por nível. O ficheiro de cada nível é \cod{ServicoEmprestimoTests}, \cod{ServicoDevolucaoTests} ou \cod{ServicoAtribuicaoReservaTests} nos testes de unidade, \cod{EmprestimosTests} nos de integração e \cod{emprestimos.spec.ts} ou \cod{devolucoes.spec.ts} nos de interface.
+
+{\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{7.1cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|}
+\caption{Casos de teste dos UC01, UC02 e UC06 por nível}
+\label{tab:casos-teste} \\
+\hline
+\textbf{Cenário} & \textbf{Unidade} & \textbf{Integração} & \textbf{Interface} \\ \hline
+\endfirsthead
+\hline
+\textbf{Cenário} & \textbf{Unidade} & \textbf{Integração} & \textbf{Interface} \\ \hline
+\endhead
+UC01 principal: valida o requisitante e regista o empréstimo & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC01 o titular levanta o exemplar reservado para si & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC01 3a conta suspensa & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC01 número de leitor desconhecido & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC01 5a exemplar emprestado, em manutenção ou perdido & $\bullet$ & $\bullet$ & \\ \hline
+UC01 5a exemplar reservado para outro requisitante & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC01 5b limite de empréstimos atingido & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC01 exemplar inexistente ou pedido mal formado & $\bullet$ & $\bullet$ & \\ \hline
+UC01 ordem dos bloqueios (RS09) & $\bullet$ & & \\ \hline
+UC01 pedidos simultâneos do mesmo exemplar ou acima do limite (RS09) & & $\bullet$ & \\ \hline
+UC02 principal: o exemplar devolvido fica disponível & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC02 3a devolução fora do prazo & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC02 4a exemplar danificado vai para manutenção & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC02 exemplar sem empréstimo ativo & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC02 o mesmo exemplar devolvido duas vezes (RS09 na integração) & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC06 o exemplar vai para a reserva pendente mais antiga & $\bullet$ & $\bullet$ & $\bullet$ \\ \hline
+UC06 2a sem reservas elegíveis, o exemplar fica disponível & $\bullet$ & & \\ \hline
+UC06 as reservas de contas suspensas são ultrapassadas & $\bullet$ & $\bullet$ & \\ \hline
+UC06 dois exemplares devolvidos ao mesmo tempo não ficam para a mesma reserva (RS09) & & $\bullet$ & \\ \hline
+Só o Bibliotecário regista empréstimos e devoluções (RS12) & & $\bullet$ & $\bullet$ \\ \hline
+\end{longtable}
+}
+
+No UC01 e no UC02, a interface é verificada também quanto ao RS03, com o empréstimo e a devolução feitos só com o teclado, e ao RS02, com a confirmação no idioma escolhido. Todos os testes passaram no computador do autor antes de cada \textit{commit}.

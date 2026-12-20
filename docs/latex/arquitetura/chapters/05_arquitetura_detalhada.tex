@@ -157,6 +157,8 @@ A solução é implantada num servidor da biblioteca com Docker Compose, em trê
     \label{fig:implantacao}
 \end{figure}
 
+O protótipo não é implantado em produção e corre apenas no ambiente de desenvolvimento. Este modelo descreve a distribuição prevista para uma eventual versão de produção, num servidor da biblioteca. Nessa versão, o nginx usa um certificado emitido por uma autoridade de certificação reconhecida, as credenciais de acesso à base de dados ficam fora do código e a base de dados tem as cópias de segurança diárias do RS08.
+
 \section{Verificação}
 
 A Tabela~\ref{tab:verificacao-detalhada} indica como a arquitetura detalhada concretiza cada requisito suplementar, completando a verificação da arquitetura lógica apresentada no Capítulo~\ref{cap:logical-architecture}.

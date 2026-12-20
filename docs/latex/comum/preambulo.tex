@@ -1,0 +1,41 @@
+% =============================================================================
+% preambulo.tex — preâmbulo comum a todas as entregas do BiblioGest
+% Usar em main.tex, logo a seguir a \documentclass:  \input{../comum/preambulo}
+% Mantém o aspeto dos documentos originais (margens, tamanho de letra, classe report).
+% =============================================================================
+
+% --- Codificação, fonte e língua -------------------------------------------
+\usepackage[T1]{fontenc}        % acentos corretos (hifenização e copiar/colar do PDF)
+\usepackage[utf8]{inputenc}     % redundante em TeX >= 2018; inofensivo em instalações antigas
+\usepackage{lmodern}            % Latin Modern: igual à fonte por omissão, mas vetorial com T1
+\usepackage[portuguese]{babel}  % "Capítulo", "Índice", hifenização em português
+\usepackage[autostyle]{csquotes}% \enquote{texto} -> «texto» (aspas portuguesas)
+
+% --- Página: as mesmas medidas dos documentos originais ----------------------
+% (antes definidas com \setlength: textwidth 15.5cm, textheight 24cm,
+%  margem esquerda 1in+0.25cm, topo 1in+0.35cm, sem cabeçalho)
+\usepackage[a4paper,textwidth=15.5cm,textheight=24cm,
+            left=2.79cm,top=2.89cm,headheight=0pt,headsep=0pt]{geometry}
+
+% --- Figuras, tabelas, cores ------------------------------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}           % colunas X que ocupam a largura restante
+\usepackage{longtable}          % tabelas que continuam na página seguinte
+\usepackage{booktabs}           % \toprule, \midrule, \bottomrule
+\usepackage{float}              % [H] (usar com parcimónia)
+\usepackage[font=small,labelfont=bf]{caption}
+\graphicspath{{figures/}{figures/diagrams/}{../comum/figures/}}
+
+% --- Código fonte (Implementação) -------------------------------------------
+\usepackage{listings}
+
+% --- Paginação: menos linhas a sair da margem ---------------------------------
+\setlength{\emergencystretch}{3em}
+
+% --- Ligações (hyperref deve ser o último pacote) -----------------------------
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\hypersetup{hidelinks, unicode, pdfauthor={\autorNome}, pdftitle={\nomeProjeto\ - \tituloDocumento}}

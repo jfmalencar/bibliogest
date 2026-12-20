@@ -1,0 +1,27 @@
+% =============================================================================
+% capa.tex — capa comum (usar em main.tex depois de \begin{document}: \input{../comum/capa})
+% Reproduz a capa original sem os erros de compilação que ela tinha
+% ("&" fora de tabela e "\\" depois de \end{center}).
+% Requer \tituloDocumento definido no main.tex e os dados de dados.tex.
+% A data é a da compilação; para fixar a data da entrega, defina \dataEntrega no main.tex.
+% =============================================================================
+\providecommand{\dataEntrega}{\today}
+\begin{titlepage}
+    \centering
+    \vspace*{-28mm}
+    \includegraphics[width=140mm]{logoISEL}\par
+    \vspace{-6mm}
+    {\LARGE \cursoLinhaUm\par \cursoLinhaDois\par}
+    \vspace{36mm}
+    {\LARGE\bfseries \nomeProjeto\ - \tituloDocumento\par}
+    \vspace{5mm}
+    {\LARGE \subtituloProjeto\par}
+    \vspace{12mm}
+    {\large \autorNome, \autorNumero\par}
+    \vspace{60mm}
+    {\large \unidadeCurricular\par}
+    \vspace{5mm}
+    {\large Docente: \docente\par}
+    \vspace{40mm}
+    {\large \dataEntrega\par}
+\end{titlepage}

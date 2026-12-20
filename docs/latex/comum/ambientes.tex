@@ -1,0 +1,108 @@
+% =============================================================================
+% ambientes.tex — comandos para os elementos que se repetem nas entregas
+% Usar em main.tex depois do preâmbulo: \input{../comum/ambientes}
+% =============================================================================
+
+% --- \cod{NomeDeClasse}: identificadores de código -----------------------------
+% Como \texttt, mas permite mudar de linha (sem hífen) antes de cada maiúscula,
+% evitando que nomes longos (ServicoEmprestimo) saiam da margem.
+% Só para identificadores sem espaços; para texto com espaços use \texttt.
+\makeatletter
+\newcommand{\cod}[1]{\texttt{\@bg@cod#1\@nil}}
+\def\@bg@cod#1{\ifx#1\@nil\else\ifnum`#1>`@\ifnum`#1<`[\penalty300 \fi\fi#1\expandafter\@bg@cod\fi}
+\makeatother
+
+% --- Ficha de caso de utilização (mesmo formato das entregas anteriores) --------
+% \fichaUC{UC01}{Emprestar Exemplar}{Resumo}{Atores}{Pré-condições}
+% Cria a \subsubsection, a tabela (não flutuante: fica junto do texto) e \label{uc:UC01}.
+\newcommand{\fichaUC}[5]{%
+  \subsubsection{#1 -- #2}\label{uc:#1}%
+  \begin{center}\small
+  \begin{tabular}{|p{3.5cm}|p{10cm}|}
+  \hline
+  \textbf{Nome} & \textbf{#1 -- #2} \\ \hline
+  \textbf{Resumo} & #3 \\ \hline
+  \textbf{Atores} & #4 \\ \hline
+  \textbf{Pré-condições} & #5 \\ \hline
+  \end{tabular}
+  \end{center}}
+
+% --- Tabela de requisitos suplementares (continua na página seguinte se preciso) --
+% \begin{tabelaRequisitos}{Requisitos suplementares de desempenho}{tab:rs-desempenho}
+%   \requisito{RS05}{Tempo de resposta}{Descrição…}{Obrigatório}{Critério…}
+% \end{tabelaRequisitos}
+\newenvironment{tabelaRequisitos}[2]{%
+  \small
+  \begin{longtable}{|c|p{4.5cm}|c|p{5.5cm}|}
+  \caption{#1}\label{#2}\\
+  \hline
+  \textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+  \endfirsthead
+  \hline
+  \textbf{Ref.} & \textbf{Descrição do Requisito} & \textbf{Categoria} & \textbf{Critério de Aceitação / Métrica} \\ \hline
+  \endhead
+  \multicolumn{4}{r}{\footnotesize\itshape continua na página seguinte}\\
+  \endfoot
+  \endlastfoot
+}{\end{longtable}\normalsize}
+\newcommand{\requisito}[5]{\textbf{#1}\label{rs:#1} & \textbf{#2:} #3 & #4 & #5 \\ \hline}
+
+% --- Figura (diagramas UML exportados do PlantUML) --------------------------------
+% \figura[0.9]{modelo_de_dominio}{Modelo de domínio do BiblioGest}{fig:modelo-dominio}
+% O 1.º argumento opcional é a fração da largura do texto (por omissão 0.9).
+\newcommand{\figura}[4][0.9]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=#1\textwidth,height=0.8\textheight,keepaspectratio]{#2}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% --- Termo do glossário -----------------------------------------------------------
+% \begin{description} \termo{Exemplar}{Unidade física de uma obra…} \end{description}
+\newcommand{\termo}[2]{\item[#1:] #2}
+
+% --- Código fonte ------------------------------------------------------------------
+% Em pdfLaTeX, o listings não aceita letras acentuadas (comentários em português):
+% a tabela "literate" resolve-o.
+% Linguagens do BiblioGest que o listings não traz: Kotlin (backend) e TypeScript (frontend).
+% Uso: \lstinputlisting[language=Kotlin, caption={…}, label={lst:…}]{…}
+\lstdefinelanguage{Kotlin}{
+  morekeywords={abstract,actual,annotation,as,break,by,catch,class,companion,const,constructor,
+    continue,crossinline,data,do,dynamic,else,enum,expect,external,false,final,finally,for,fun,
+    get,if,import,in,infix,init,inline,inner,interface,internal,is,lateinit,noinline,null,object,
+    open,operator,out,override,package,private,protected,public,reified,return,sealed,set,super,
+    suspend,tailrec,this,throw,true,try,typealias,val,var,vararg,when,where,while},
+  sensitive=true,
+  morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  morestring=[b]", morestring=[b]'
+}
+\lstdefinelanguage{TypeScript}{
+  morekeywords={abstract,any,as,async,await,boolean,break,case,catch,class,const,constructor,
+    continue,declare,default,delete,do,else,enum,export,extends,false,finally,for,from,function,
+    get,if,implements,import,in,instanceof,interface,keyof,let,module,namespace,never,new,null,
+    number,of,private,protected,public,readonly,return,set,static,string,super,switch,this,throw,
+    true,try,type,typeof,undefined,unknown,var,void,while,yield},
+  sensitive=true,
+  morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  morestring=[b]", morestring=[b]', morestring=[b]`
+}
+
+\lstdefinestyle{bibliogest}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!40!black},
+  stringstyle=\color{red!50!black},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  frame=single, framerule=0.4pt, rulecolor=\color{gray!60},
+  breaklines=true, breakatwhitespace=false, showstringspaces=false,
+  tabsize=4, captionpos=b, columns=fullflexible, keepspaces=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {à}{{\`a}}1 {À}{{\`A}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1
+    {Â}{{\^A}}1 {Ê}{{\^E}}1 {Ô}{{\^O}}1 {ã}{{\~a}}1 {õ}{{\~o}}1
+    {Ã}{{\~A}}1 {Õ}{{\~O}}1 {ç}{{\c c}}1 {Ç}{{\c C}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+}
+\lstset{style=bibliogest}
+\renewcommand{\lstlistingname}{Listagem}
+\renewcommand{\lstlistlistingname}{Lista de listagens}

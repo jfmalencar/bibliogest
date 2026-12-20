@@ -1,0 +1,36 @@
+% =============================================================================
+% main.tex — entrega "Implementação" do BiblioGest
+% Gerado por scripts/novo_documento.py. Preâmbulo, capa e comandos em ../comum/
+% =============================================================================
+\documentclass[a4paper,openany,twoside,11pt]{report}
+
+\input{../comum/dados}
+\newcommand{\tituloDocumento}{Implementação}
+% \newcommand{\dataEntrega}{12 de dezembro de 2026}   % descomentar para fixar a data
+
+\input{../comum/preambulo}
+\input{../comum/ambientes}
+
+\begin{document}
+
+\input{../comum/capa}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\lstlistoflistings
+\clearpage
+\include{chapters/00_utilizacao_ia}
+\pagenumbering{arabic}
+
+% =========================
+% Capítulos
+% =========================
+\include{chapters/01_introducao}
+\include{chapters/02_organizacao}
+\include{chapters/03_implementacao}
+\include{chapters/04_codigo_fonte}
+
+\end{document}

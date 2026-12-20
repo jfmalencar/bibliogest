@@ -1,0 +1,90 @@
+%
+% Capítulo 4 — Listagem do código-fonte           (enunciado: "Listagem do código fonte")
+% Os ficheiros são incluídos diretamente do projeto (../../../code), sem copiar e colar.
+% Linguagens Kotlin e TypeScript definidas em ../comum/ambientes.tex.
+%
+\chapter{Listagem do Código-Fonte} \label{cap:codigo}
+
+Este capítulo lista o código dos três casos de utilização detalhados no Capítulo~\ref{cap:implementacao}: o UC01 -- Emprestar Exemplar, o UC02 -- Devolver Exemplar e o UC06 -- Atribuir Exemplar a Reserva. Os ficheiros das camadas de domínio e de apresentação da API estão completos, tal como os testes destes casos de utilização. As implementações dos repositórios, as migrações e as páginas do \textit{frontend} estão identificadas na Tabela~\ref{tab:uc-implementados} e na Secção~\ref{sec:implementacao-estrutural}.
+
+Os caminhos são relativos à pasta \cod{code/jvm/modules}, no \textit{backend}, e \cod{code/js/src}, no \textit{frontend}.
+
+\section{Domínio} \label{sec:codigo-dominio}
+
+\subsection{Mecanismo de Empréstimos}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../emprestimos/dominio/ServicoEmprestimo.kt}}, label={lst:f-servico-emprestimo}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/ServicoEmprestimo.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../emprestimos/dominio/ServicoDevolucao.kt}}, label={lst:f-servico-devolucao}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/ServicoDevolucao.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../emprestimos/dominio/Emprestimo.kt}}, label={lst:f-emprestimo}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/Emprestimo.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../emprestimos/dominio/IRepositorioEmprestimo.kt}}, label={lst:f-irepositorio-emprestimo}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/IRepositorioEmprestimo.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../emprestimos/dominio/DTOEmprestimos.kt}}, label={lst:f-dto-emprestimos}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/DTOEmprestimos.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../emprestimos/dominio/Excecoes.kt}}, label={lst:f-excecoes-emprestimos}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/emprestimos/dominio/Excecoes.kt}
+
+\subsection{Mecanismo de Reservas}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../reservas/dominio/ServicoAtribuicaoReserva.kt}}, label={lst:f-servico-atribuicao}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/reservas/dominio/ServicoAtribuicaoReserva.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../reservas/dominio/Reserva.kt}}, label={lst:f-reserva}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/reservas/dominio/Reserva.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../reservas/dominio/IRepositorioReserva.kt}}, label={lst:f-irepositorio-reserva}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/reservas/dominio/IRepositorioReserva.kt}
+
+\subsection{Entidades e repositórios usados de outros subsistemas}
+
+O UC01, o UC02 e o UC06 usam o exemplar e a obra, do subsistema de Catálogo, e o requisitante, do subsistema de Contas.
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../catalogo/dominio/Exemplar.kt}}, label={lst:f-exemplar}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/catalogo/dominio/Exemplar.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../catalogo/dominio/IRepositorioExemplar.kt}}, label={lst:f-irepositorio-exemplar}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/catalogo/dominio/IRepositorioExemplar.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../contas/dominio/Requisitante.kt}}, label={lst:f-requisitante}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/contas/dominio/Requisitante.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../contas/dominio/IRepositorioRequisitante.kt}}, label={lst:f-irepositorio-requisitante}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/contas/dominio/IRepositorioRequisitante.kt}
+
+\subsection{Classes comuns}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../comum/dominio/RegraNegocioException.kt}}, label={lst:f-regra-negocio}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/comum/dominio/RegraNegocioException.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/.../comum/dominio/RegrasBiblioteca.kt}}, label={lst:f-regras-biblioteca}]{../../../code/jvm/modules/dominio/src/main/kotlin/pt/isel/bibliogest/comum/dominio/RegrasBiblioteca.kt}
+
+\section{API} \label{sec:codigo-api}
+
+\lstinputlisting[language=Kotlin, caption={\cod{api/.../emprestimos/api/ControladorEmprestimo.kt}}, label={lst:f-controlador-emprestimo}]{../../../code/jvm/modules/api/src/main/kotlin/pt/isel/bibliogest/emprestimos/api/ControladorEmprestimo.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{api/.../emprestimos/api/ControladorDevolucao.kt}}, label={lst:f-controlador-devolucao}]{../../../code/jvm/modules/api/src/main/kotlin/pt/isel/bibliogest/emprestimos/api/ControladorDevolucao.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{api/.../comum/api/TratadorExcecoes.kt}}, label={lst:f-tratador-excecoes}]{../../../code/jvm/modules/api/src/main/kotlin/pt/isel/bibliogest/comum/api/TratadorExcecoes.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{api/.../comum/api/DTOErro.kt}}, label={lst:f-dto-erro}]{../../../code/jvm/modules/api/src/main/kotlin/pt/isel/bibliogest/comum/api/DTOErro.kt}
+
+\section{Testes} \label{sec:codigo-testes}
+
+\subsection{Adaptadores e dados de teste}
+
+O ficheiro \cod{Stubs.kt} serve os testes de unidade de todos os subsistemas. A Listagem~\ref{lst:f-stubs} mostra a parte usada pelos testes do UC01, do UC02 e do UC06: o relógio e as regras fixos, as funções de criação de objetos, os repositórios em memória e a montagem dos três serviços. Ficam de fora as importações e a montagem dos serviços dos outros subsistemas. O \cod{DadosTeste.kt}, usado pelos testes de integração, está completo.
+
+\lstinputlisting[language=Kotlin, linerange={1-1,44-295,340-341}, caption={\cod{dominio/src/test/.../testes/Stubs.kt} (excerto)}, label={lst:f-stubs}]{../../../code/jvm/modules/dominio/src/test/kotlin/pt/isel/bibliogest/testes/Stubs.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{host/src/test/.../DadosTeste.kt}}, label={lst:f-dados-teste}]{../../../code/jvm/modules/host/src/test/kotlin/pt/isel/bibliogest/DadosTeste.kt}
+
+\subsection{Testes de unidade}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/src/test/.../emprestimos/dominio/ServicoEmprestimoTests.kt}}, label={lst:f-testes-emprestimo}]{../../../code/jvm/modules/dominio/src/test/kotlin/pt/isel/bibliogest/emprestimos/dominio/ServicoEmprestimoTests.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/src/test/.../emprestimos/dominio/ServicoDevolucaoTests.kt}}, label={lst:f-testes-devolucao}]{../../../code/jvm/modules/dominio/src/test/kotlin/pt/isel/bibliogest/emprestimos/dominio/ServicoDevolucaoTests.kt}
+
+\lstinputlisting[language=Kotlin, caption={\cod{dominio/src/test/.../reservas/dominio/ServicoAtribuicaoReservaTests.kt}}, label={lst:f-testes-atribuicao}]{../../../code/jvm/modules/dominio/src/test/kotlin/pt/isel/bibliogest/reservas/dominio/ServicoAtribuicaoReservaTests.kt}
+
+\subsection{Testes de integração}
+
+\lstinputlisting[language=Kotlin, caption={\cod{host/src/test/.../EmprestimosTests.kt}}, label={lst:f-testes-integracao}]{../../../code/jvm/modules/host/src/test/kotlin/pt/isel/bibliogest/EmprestimosTests.kt}
+
+\subsection{Testes de interface}
+
+\lstinputlisting[language=TypeScript, caption={\cod{tests/emprestimos.spec.ts}}, label={lst:f-testes-ui-emprestimos}]{../../../code/js/src/tests/emprestimos.spec.ts}
+
+\lstinputlisting[language=TypeScript, caption={\cod{tests/devolucoes.spec.ts}}, label={lst:f-testes-ui-devolucoes}]{../../../code/js/src/tests/devolucoes.spec.ts}
