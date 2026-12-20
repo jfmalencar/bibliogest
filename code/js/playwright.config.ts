@@ -9,7 +9,7 @@ export default defineConfig({
   retries: emCI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:5174',
+    baseURL: 'http://127.0.0.1:5174',
     locale: 'pt-PT',
     trace: 'on-first-retry',
   },
@@ -19,9 +19,10 @@ export default defineConfig({
     { name: 'telemovel', use: { ...devices['Pixel 5'] } },
   ],
   // Porta própria, para não usar por engano um servidor ligado ao backend real.
+  // 127.0.0.1 e não localhost: no Windows, o Firefox tenta primeiro o IPv6 (::1).
   webServer: {
-    command: 'npm run dev -- --port 5174 --strictPort',
-    url: 'http://localhost:5174',
+    command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort',
+    url: 'http://127.0.0.1:5174',
     env: { VITE_MOCK_API: 'true' },
     reuseExistingServer: false,
   },
